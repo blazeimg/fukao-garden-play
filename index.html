@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="39622e981fed"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="7ef25b29a859"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -20825,7 +20825,7 @@ window.addEventListener('pagehide',stopWishBell);
 <script type="application/octet-stream" id="patrol-lower-atlas">spring-assets/f0118ff66c72/art-3e96c8e97c212f8f.png</script>
 <script type="application/json" id="patrol-atlas">spring-assets/f0118ff66c72/art-06bb72a4098473b6.png</script>
 <script type="application/json" id="patrol-turn-atlas">spring-assets/f0118ff66c72/art-1ea27436d89d4766.png</script>
-<script id="native-examinees" type="application/octet-stream" data-url="spring-assets/3665852a403a/examinees-8a0a67636d39cc60.riv" data-bytes="6072258"></script>
+<script id="native-examinees" type="application/octet-stream" data-url="spring-assets/2ce07f050eb8/examinees-02e562ffda46e87a.riv" data-bytes="6121558"></script>
 <script>
 /* Render the weighted .riv artboards into the foreground compositor's texture. */
 async function openNativeExaminees(bytes,sceneReady,art,tuning) {
@@ -20881,8 +20881,7 @@ async function openNativeExaminees(bytes,sceneReady,art,tuning) {
     motion.time=phase*spec.cycleSec;
     motion.apply(1);
     for(const item of ['torso','head','hem']) upper[item].rotation*=ch.amp;
-    const lean=upper.torso.rotation+ch.balance.lean*.55;
-    upper.torso.rotation=lean;
+    const lean=upper.torso.rotation;
     upper.pelvis.rotation=lean*.46;
     upper.head.x=upper.torso.y*lean*.40;
     upper.hem.x=lean*9;
@@ -20895,7 +20894,8 @@ async function openNativeExaminees(bytes,sceneReady,art,tuning) {
       arm.cuff.rotation*=ch.amp;
     });
     body.x=cx+ch.balance.x/scale;
-    body.y=cy+(ch.balance.bob+ch.balance.y)/scale;
+    // Rive and the compositor both use downward-positive Y.
+    body.y=cy+ch.balance.bob/scale;
     const legFrames=legs.map((leg,i)=>{
       const f=ch.feet[i], item=shoes[f.artAngle];
       const [soleX,soleY,ankleX,ankleY]=item.anchor;
@@ -20953,8 +20953,9 @@ async function openNativeExaminees(bytes,sceneReady,art,tuning) {
     if(inspect){
       const inWorld=([x,y])=>[ch.x+(x-cx)*scale,ch.y+(y-cy)*scale];
       telemetry.set(ch.actor,{
-        name:board.name, pelvis:inWorld([body.x,body.y]), phase,
+        name:board.name, pelvis:inWorld([body.x,body.y]), base:inWorld([cx,cy]), phase,
         upper:[upper.torso.rotation,upper.head.rotation,upper.hem.rotation].map(v=>v/rad),
+        arms:arms.map((arm,i)=>[(arm.shoulder.rotation-data.arms[i])/rad,arm.elbow.rotation/rad]),
         feet:legFrames.map(({leg,localPivot,hem,expected,nominalShin,angleDirection})=>{
           const knee=leg.knee.worldTransform();
           const ankle=leg.ankle.worldTransform();
@@ -21015,7 +21016,8 @@ async function makeSpringPatrol(canvas, sceneReady) {
 const DATA = JSON.parse(document.getElementById('patrol-rig').textContent);
 const REGISTERED_ART = JSON.parse(document.getElementById('patrol-articulated').textContent);
 const NATIVE = {"center":[144,354],"width":288,"height":390,"boards":{"0:front":{"arms":[1.4747076112775297,1.8375016165855822],"legs":[{"hipX":16,"hemHeight":54.73,"thigh":30.331899999999997,"shin":26.898099999999992},{"hipX":-15,"hemHeight":54.67,"thigh":30.300100000000004,"shin":26.869899999999998}]},"0:front-right":{"arms":[1.4250970091453818,1.8326665157955038],"legs":[{"hipX":11,"hemHeight":60.4,"thigh":33.867000000000004,"shin":30.033},{"hipX":-22,"hemHeight":62.4,"thigh":34.92700000000001,"shin":30.973}]},"0:right":{"arms":[1.7029110484611725,1.8127547949806344],"legs":[{"hipX":-15,"hemHeight":56.67,"thigh":31.890100000000004,"shin":28.279899999999998},{"hipX":-10,"hemHeight":55,"thigh":31.005000000000003,"shin":27.494999999999997}]},"0:back-right":{"arms":[1.725465038551827,1.3304448259329358],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back":{"arms":[1.724415116835062,1.30970774294273],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back-left":{"arms":[1.7296612677503462,1.3323407969843173],"legs":[{"hipX":-6,"hemHeight":55.47,"thigh":30.194100000000002,"shin":26.775899999999996},{"hipX":19,"hemHeight":54,"thigh":29.415000000000003,"shin":26.084999999999997}]},"0:left":{"arms":[1.4340212521053344,1.8054546781228389],"legs":[{"hipX":8,"hemHeight":54.2,"thigh":29.521000000000004,"shin":26.179},{"hipX":13,"hemHeight":54.53,"thigh":29.6959,"shin":26.3341}]},"0:front-left":{"arms":[1.409835375728799,1.8281310289658972],"legs":[{"hipX":23,"hemHeight":55.4,"thigh":30.157000000000004,"shin":26.743000000000002},{"hipX":-8,"hemHeight":55.87,"thigh":30.406100000000006,"shin":26.9639}]},"1:front":{"arms":[1.2880574869481853,1.5587487169407106],"legs":[{"hipX":17,"hemHeight":34,"thigh":19.345000000000002,"shin":17.154999999999998},{"hipX":-7,"hemHeight":34.8,"thigh":19.769,"shin":17.531}]},"1:front-right":{"arms":[1.3228786567003783,1.6991195544806914],"legs":[{"hipX":10,"hemHeight":35,"thigh":21.465,"shin":19.035},{"hipX":-10,"hemHeight":37,"thigh":22.525000000000002,"shin":19.974999999999998}]},"1:right":{"arms":[1.346085158380254,1.5605925993009424],"legs":[{"hipX":-18,"hemHeight":32.07,"thigh":19.912100000000002,"shin":17.657899999999998},{"hipX":-13,"hemHeight":31.4,"thigh":19.557,"shin":17.343}]},"1:back-right":{"arms":[1.8016505932586226,1.4711276743037347],"legs":[{"hipX":-18,"hemHeight":38.13,"thigh":23.123900000000003,"shin":20.5061},{"hipX":-5,"hemHeight":35.67,"thigh":21.820100000000004,"shin":19.349899999999998}]},"1:back":{"arms":[1.8557704993177384,1.6464094700317267],"legs":[{"hipX":-15,"hemHeight":36,"thigh":20.935000000000002,"shin":18.564999999999998},{"hipX":16,"hemHeight":33.73,"thigh":19.7319,"shin":17.498099999999997}]},"1:back-left":{"arms":[1.8130420382984442,1.454124317912768],"legs":[{"hipX":-4,"hemHeight":36.2,"thigh":22.101000000000003,"shin":19.599},{"hipX":15,"hemHeight":34.33,"thigh":21.1099,"shin":18.7201}]},"1:left":{"arms":[1.3571434281945702,1.4544965983992397],"legs":[{"hipX":-1,"hemHeight":29.2,"thigh":18.391000000000002,"shin":16.309},{"hipX":5,"hemHeight":28,"thigh":17.755000000000003,"shin":15.744999999999997}]},"1:front-left":{"arms":[1.3183504065852119,1.6855079020952974],"legs":[{"hipX":17,"hemHeight":35,"thigh":21.465,"shin":19.035},{"hipX":-5,"hemHeight":36.33,"thigh":22.169900000000002,"shin":19.660099999999996}]},"2:front":{"arms":[1.4587673643689087,1.8431011370558348],"legs":[{"hipX":19,"hemHeight":90.51,"thigh":48.7653,"shin":43.2447},{"hipX":-19,"hemHeight":98.86,"thigh":53.1908,"shin":47.1692}]},"2:front-right":{"arms":[1.4340212521053344,1.818713996889415],"legs":[{"hipX":16,"hemHeight":92.2,"thigh":49.661,"shin":44.039},{"hipX":-20,"hemHeight":92.67,"thigh":49.9101,"shin":44.2599}]},"2:right":{"arms":[1.68708283949797,1.784425465362507],"legs":[{"hipX":-18,"hemHeight":97.31,"thigh":52.3693,"shin":46.4407},{"hipX":-13,"hemHeight":96.64,"thigh":52.0142,"shin":46.1258}]},"2:back-right":{"arms":[1.7096813423151098,1.3361379754669545],"legs":[{"hipX":-18,"hemHeight":93.13,"thigh":50.1539,"shin":44.476099999999995},{"hipX":7,"hemHeight":89.13,"thigh":48.0339,"shin":42.59609999999999}]},"2:back":{"arms":[1.5042281630190728,1.3001011955783808],"legs":[{"hipX":-16,"hemHeight":98.72,"thigh":53.116600000000005,"shin":47.10339999999999},{"hipX":25,"hemHeight":99.07,"thigh":53.302099999999996,"shin":47.2679}]},"2:back-left":{"arms":[1.7001770692669318,1.3456609365497925],"legs":[{"hipX":-4,"hemHeight":91.6,"thigh":49.342999999999996,"shin":43.757},{"hipX":16,"hemHeight":91.73,"thigh":49.4119,"shin":43.8181}]},"2:left":{"arms":[1.4298026143117724,1.803553493293734],"legs":[{"hipX":8,"hemHeight":90.2,"thigh":48.601000000000006,"shin":43.099},{"hipX":13,"hemHeight":90.53,"thigh":48.7759,"shin":43.2541}]},"2:front-left":{"arms":[1.4382447944982226,1.8168251339305812],"legs":[{"hipX":22,"hemHeight":92.53,"thigh":49.8359,"shin":44.1941},{"hipX":-9,"hemHeight":91.93,"thigh":49.517900000000004,"shin":43.9121}]},"3:front":{"arms":[1.423228255480902,1.8390998889100072],"legs":[{"hipX":19,"hemHeight":80.93,"thigh":44.21790000000001,"shin":39.2121},{"hipX":-20,"hemHeight":82.33,"thigh":44.959900000000005,"shin":39.870099999999994}]},"3:front-right":{"arms":[1.4414155843228618,1.8073541363389125],"legs":[{"hipX":14,"hemHeight":80.6,"thigh":44.043,"shin":39.056999999999995},{"hipX":-17,"hemHeight":81.47,"thigh":44.5041,"shin":39.4659}]},"3:right":{"arms":[1.682135211121561,1.7755183870056916],"legs":[{"hipX":-12,"hemHeight":81.27,"thigh":44.3981,"shin":39.3719},{"hipX":-8,"hemHeight":80.87,"thigh":44.1861,"shin":39.1839}]},"3:back-right":{"arms":[1.7001770692669318,1.359062837583447],"legs":[{"hipX":-25,"hemHeight":84,"thigh":45.845,"shin":40.655},{"hipX":1,"hemHeight":81.27,"thigh":44.3981,"shin":39.3719}]},"3:back":{"arms":[1.5042281630190728,1.3003560970233798],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left":{"arms":[1.7275638489634044,1.3533094134673687],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:left":{"arms":[1.4403583604647137,1.767118511074863],"legs":[{"hipX":6,"hemHeight":80.07,"thigh":43.7621,"shin":38.8079},{"hipX":12,"hemHeight":80.47,"thigh":43.9741,"shin":38.9959}]},"3:front-left":{"arms":[1.4477649582124035,1.809251856605476],"legs":[{"hipX":22,"hemHeight":81.27,"thigh":44.3981,"shin":39.3719},{"hipX":-10,"hemHeight":82,"thigh":44.785000000000004,"shin":39.714999999999996}]},"4:front":{"arms":[1.297679656563838,1.4700153277102288],"legs":[{"hipX":18,"hemHeight":31.87,"thigh":18.216100000000004,"shin":16.1539},{"hipX":-14,"hemHeight":30.8,"thigh":17.649,"shin":15.650999999999996}]},"4:front-right":{"arms":[1.3247675196592121,1.6747216312400757],"legs":[{"hipX":10,"hemHeight":34.33,"thigh":20.0499,"shin":17.780099999999997},{"hipX":-9,"hemHeight":33.93,"thigh":19.8379,"shin":17.5921}]},"4:right":{"arms":[1.3437529600402032,1.5707963267948966],"legs":[{"hipX":-13,"hemHeight":30.8,"thigh":18.179,"shin":16.121},{"hipX":-8,"hemHeight":29.87,"thigh":17.686100000000003,"shin":15.683900000000001}]},"4:back-right":{"arms":[1.7997459894948062,1.47219240984687],"legs":[{"hipX":-15,"hemHeight":36,"thigh":20.935000000000002,"shin":18.564999999999998},{"hipX":-3,"hemHeight":33.53,"thigh":19.6259,"shin":17.4041}]},"4:back":{"arms":[1.875348223619368,1.6638600555193146],"legs":[{"hipX":-15,"hemHeight":32,"thigh":18.815,"shin":16.685},{"hipX":17,"hemHeight":31,"thigh":18.285,"shin":16.215}]},"4:back-left":{"arms":[1.8111478276568571,1.453063751990803],"legs":[{"hipX":-6,"hemHeight":33.47,"thigh":20.124100000000002,"shin":17.845899999999997},{"hipX":10,"hemHeight":32.33,"thigh":19.5199,"shin":17.3101}]},"4:left":{"arms":[1.37447414251493,1.4641115807986052],"legs":[{"hipX":10,"hemHeight":32,"thigh":19.345000000000002,"shin":17.154999999999998},{"hipX":15,"hemHeight":32,"thigh":19.345000000000002,"shin":17.154999999999998}]},"4:front-left":{"arms":[1.328550615291349,1.6991195544806914],"legs":[{"hipX":15,"hemHeight":34.33,"thigh":20.5799,"shin":18.2501},{"hipX":-7,"hemHeight":33,"thigh":19.875,"shin":17.625}]},"5:front":{"arms":[1.3102082301557683,1.6638600555193146],"legs":[{"hipX":17,"hemHeight":67.8,"thigh":36.729,"shin":32.571},{"hipX":-15,"hemHeight":70.33,"thigh":38.069900000000004,"shin":33.760099999999994}]},"5:front-right":{"arms":[1.345660936549792,1.7086265262784037],"legs":[{"hipX":14,"hemHeight":74,"thigh":40.545,"shin":35.955},{"hipX":-8,"hemHeight":74.87,"thigh":41.0061,"shin":36.3639}]},"5:right":{"arms":[1.3531874171433553,1.6269171094960733],"legs":[{"hipX":-15,"hemHeight":71.67,"thigh":39.310100000000006,"shin":34.859899999999996},{"hipX":-10,"hemHeight":70,"thigh":38.425000000000004,"shin":34.074999999999996}]},"5:back-right":{"arms":[1.7966137566870388,1.4453712416988553],"legs":[{"hipX":-16,"hemHeight":76,"thigh":41.605000000000004,"shin":36.894999999999996},{"hipX":2,"hemHeight":74,"thigh":40.545,"shin":35.955}]},"5:back":{"arms":[1.8290044127922411,1.5707963267948966],"legs":[{"hipX":-15,"hemHeight":69.33,"thigh":38.069900000000004,"shin":33.760099999999994},{"hipX":16,"hemHeight":66.73,"thigh":36.691900000000004,"shin":32.5381}]},"5:back-left":{"arms":[1.795931717040001,1.4213806168784289],"legs":[{"hipX":-6,"hemHeight":75.47,"thigh":41.8541,"shin":37.115899999999996},{"hipX":11,"hemHeight":74.4,"thigh":41.287000000000006,"shin":36.613}]},"5:left":{"arms":[1.366756204039422,1.4598357035698148],"legs":[{"hipX":12,"hemHeight":72.93,"thigh":40.50790000000001,"shin":35.9221},{"hipX":17,"hemHeight":73.6,"thigh":40.863,"shin":36.236999999999995}]},"5:front-left":{"arms":[1.3304448259329358,1.694886631035505],"legs":[{"hipX":16,"hemHeight":74,"thigh":41.075,"shin":36.425},{"hipX":-7,"hemHeight":74.8,"thigh":41.499,"shin":36.800999999999995}]},"3:back-left~back 1":{"arms":[1.714733693481396,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 2":{"arms":[1.7014764001528853,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 3":{"arms":[1.687800930933977,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 4":{"arms":[1.673690367530351,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 5":{"arms":[1.6591060861273799,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 6":{"arms":[1.64403003690558,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 7":{"arms":[1.628470389804164,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 8":{"arms":[1.6123976704183274,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 9":{"arms":[1.595782222511114,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 10":{"arms":[1.5786321595790833,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 11":{"arms":[1.5609306869822899,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 12":{"arms":[1.5426360297839685,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 13":{"arms":[1.5237320329624022,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"0:back~back-right 1":{"arms":[1.72448862249534,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 2":{"arms":[1.7245726269144048,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 3":{"arms":[1.7246461289866633,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 4":{"arms":[1.7247091294292984,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 5":{"arms":[1.7247826283892032,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 6":{"arms":[1.7248666251470899,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 7":{"arms":[1.7249401205126598,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 8":{"arms":[1.725013614199716,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 9":{"arms":[1.7250976049286557,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 10":{"arms":[1.7251710950164174,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 11":{"arms":[1.7252340851824393,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 12":{"arms":[1.7253075721480782,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 13":{"arms":[1.725391555191792,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]}}};
-const TUNING = [{"id":0,"name":"00_绿袍抱书","persona":"沉稳温润","cycleSec":1.18,"speed":56,"lift":7.4,"bob":3.8,"hipRangeDeg":[-19,20],"maxKneeFlexDeg":24,"freeArmDeg":[-15,18],"elbowFlexDeg":[8,18],"hemSwayDeg":3.6,"headLagCycle":0.1},{"id":1,"name":"01_朱砂绣裙","persona":"轻快灵动","cycleSec":1.08,"speed":58,"lift":8.2,"bob":4.5,"hipRangeDeg":[-21,22],"maxKneeFlexDeg":28,"freeArmDeg":[-17,21],"elbowFlexDeg":[10,22],"hemSwayDeg":6.2,"headLagCycle":0.1},{"id":2,"name":"02_青帽卷纸","persona":"俊逸潇洒","cycleSec":1.12,"speed":57,"lift":8.0,"bob":4.2,"hipRangeDeg":[-20,21],"maxKneeFlexDeg":26,"freeArmDeg":[-16,20],"elbowFlexDeg":[9,20],"hemSwayDeg":3.2,"headLagCycle":0.1},{"id":3,"name":"03_黛袍木匣","persona":"端方笃定","cycleSec":1.2,"speed":55,"lift":7.2,"bob":3.6,"hipRangeDeg":[-18,19],"maxKneeFlexDeg":23,"freeArmDeg":[-14,17],"elbowFlexDeg":[8,17],"hemSwayDeg":3.4,"headLagCycle":0.11},{"id":4,"name":"04_青衣高辫","persona":"清雅明快","cycleSec":1.1,"speed":57.5,"lift":8.1,"bob":4.4,"hipRangeDeg":[-20,22],"maxKneeFlexDeg":27,"freeArmDeg":[-17,20],"elbowFlexDeg":[10,22],"hemSwayDeg":4.8,"headLagCycle":0.09},{"id":5,"name":"05_紫襦长辫","persona":"温婉娉婷","cycleSec":1.15,"speed":56.5,"lift":7.6,"bob":4.0,"hipRangeDeg":[-19,20],"maxKneeFlexDeg":25,"freeArmDeg":[-16,19],"elbowFlexDeg":[9,20],"hemSwayDeg":5.6,"headLagCycle":0.1}];
+const TUNING = [{"id":0,"name":"00_绿袍抱书","persona":"沉稳温润","cycleSec":1.24,"lift":3.3,"bobPeakToPeak":1.4,"maxKneeFlexDeg":16,"freeArmDeg":[-10,12],"elbowFlexDeg":[5,11],"hemSwayDeg":2.6,"headLagCycle":0.1},{"id":1,"name":"01_朱砂绣裙","persona":"轻盈优雅","cycleSec":1.16,"lift":3.9,"bobPeakToPeak":1.8,"maxKneeFlexDeg":19,"freeArmDeg":[-12,14],"elbowFlexDeg":[6,13],"hemSwayDeg":4.2,"headLagCycle":0.1},{"id":2,"name":"02_青帽卷纸","persona":"俊逸从容","cycleSec":1.2,"lift":3.7,"bobPeakToPeak":1.6,"maxKneeFlexDeg":18,"freeArmDeg":[-11,13],"elbowFlexDeg":[6,12],"hemSwayDeg":2.4,"headLagCycle":0.1},{"id":3,"name":"03_黛袍木匣","persona":"端方稳重","cycleSec":1.26,"lift":3.2,"bobPeakToPeak":1.3,"maxKneeFlexDeg":15,"freeArmDeg":[-9,11],"elbowFlexDeg":[5,10],"hemSwayDeg":2.4,"headLagCycle":0.11},{"id":4,"name":"04_青衣高辫","persona":"清雅轻快","cycleSec":1.18,"lift":3.8,"bobPeakToPeak":1.7,"maxKneeFlexDeg":18,"freeArmDeg":[-11,13],"elbowFlexDeg":[6,13],"hemSwayDeg":3.4,"headLagCycle":0.09},{"id":5,"name":"05_紫襦长辫","persona":"温婉娉婷","cycleSec":1.22,"lift":3.5,"bobPeakToPeak":1.5,"maxKneeFlexDeg":17,"freeArmDeg":[-11,12],"elbowFlexDeg":[5,12],"hemSwayDeg":3.8,"headLagCycle":0.1}];
+const ROCKER = {"heelStrike":-6,"midStance":0,"toeOff":10};
 const SHOES = [[{"uv":[4,4,36,25],"anchor":[24.5,21.5,20,3],"image":"paint/shoe-0-0.png"},{"uv":[48,4,48,26],"anchor":[24.4,22.5,14.772,5],"image":"paint/shoe-0-1.png"},{"uv":[104,4,60,26],"anchor":[30.5,22.5,16,5],"image":"paint/shoe-0-2.png"},{"uv":[172,4,47,26],"anchor":[23.892,22.5,11.625,5],"image":"paint/shoe-0-3.png"},{"uv":[227,4,38,27],"anchor":[22.0,23.5,19,4],"image":"paint/shoe-0-4.png"},{"uv":[273,4,56,27],"anchor":[26.817,23.5,41.298,4],"image":"paint/shoe-0-5.png"},{"uv":[337,4,71,27],"anchor":[34.0,23.5,51,4],"image":"paint/shoe-0-6.png"},{"uv":[416,4,57,27],"anchor":[27.296,23.5,38.624,4],"image":"paint/shoe-0-7.png"}],[{"uv":[525,4,30,26],"anchor":[14.0,22.5,14,4],"image":"paint/shoe-1-0.png"},{"uv":[563,4,43,25],"anchor":[23.889,21.5,12.653,6],"image":"paint/shoe-1-1.png"},{"uv":[614,4,54,25],"anchor":[30.0,21.5,13,6],"image":"paint/shoe-1-2.png"},{"uv":[676,4,43,25],"anchor":[23.889,21.5,9.269,6],"image":"paint/shoe-1-3.png"},{"uv":[727,4,29,25],"anchor":[17.0,21.5,14,4],"image":"paint/shoe-1-4.png"},{"uv":[4,92,41,25],"anchor":[24.837,21.5,31.223,6],"image":"paint/shoe-1-5.png"},{"uv":[53,92,52,25],"anchor":[31.5,21.5,39,6],"image":"paint/shoe-1-6.png"},{"uv":[113,92,42,25],"anchor":[25.442,21.5,30.47,6],"image":"paint/shoe-1-7.png"}],[{"uv":[207,92,38,26],"anchor":[19.5,22.5,21,3],"image":"paint/shoe-2-0.png"},{"uv":[253,92,51,27],"anchor":[25.5,23.5,17.563,4],"image":"paint/shoe-2-1.png"},{"uv":[312,92,64,27],"anchor":[32.0,23.5,20,4],"image":"paint/shoe-2-2.png"},{"uv":[384,92,51,27],"anchor":[25.5,23.5,15.172,4],"image":"paint/shoe-2-3.png"},{"uv":[443,92,37,27],"anchor":[23.0,23.5,20,4],"image":"paint/shoe-2-4.png"},{"uv":[488,92,52,26],"anchor":[26.0,22.5,34.509,3],"image":"paint/shoe-2-5.png"},{"uv":[548,92,66,26],"anchor":[33.0,22.5,43,3],"image":"paint/shoe-2-6.png"},{"uv":[622,92,53,26],"anchor":[26.5,22.5,33.165,3],"image":"paint/shoe-2-7.png"}],[{"uv":[4,180,39,26],"anchor":[19.0,22.5,22,4],"image":"paint/shoe-3-0.png"},{"uv":[51,180,46,27],"anchor":[25.825,23.5,15.777,5],"image":"paint/shoe-3-1.png"},{"uv":[105,180,57,27],"anchor":[32.0,23.5,17,5],"image":"paint/shoe-3-2.png"},{"uv":[170,180,45,27],"anchor":[25.263,23.5,12.474,5],"image":"paint/shoe-3-3.png"},{"uv":[223,180,34,25],"anchor":[21.0,21.5,17,4],"image":"paint/shoe-3-4.png"},{"uv":[265,180,53,27],"anchor":[24.918,23.5,33.034,5],"image":"paint/shoe-3-5.png"},{"uv":[326,180,67,27],"anchor":[31.5,23.5,41,5],"image":"paint/shoe-3-6.png"},{"uv":[401,180,54,27],"anchor":[25.388,23.5,31.743,5],"image":"paint/shoe-3-7.png"}],[{"uv":[507,180,26,26],"anchor":[14.0,22.5,12,4],"image":"paint/shoe-4-0.png"},{"uv":[541,180,57,26],"anchor":[29.704,22.5,17.71,5],"image":"paint/shoe-4-1.png"},{"uv":[606,180,71,26],"anchor":[37.0,22.5,19,5],"image":"paint/shoe-4-2.png"},{"uv":[685,180,56,26],"anchor":[29.183,22.5,13.85,5],"image":"paint/shoe-4-3.png"},{"uv":[4,268,31,25],"anchor":[18.0,21.5,14,4],"image":"paint/shoe-4-4.png"},{"uv":[43,268,52,26],"anchor":[23.636,22.5,38.102,6],"image":"paint/shoe-4-5.png"},{"uv":[103,268,66,26],"anchor":[30.0,22.5,47,6],"image":"paint/shoe-4-6.png"},{"uv":[177,268,53,26],"anchor":[24.091,22.5,35.422,6],"image":"paint/shoe-4-7.png"}],[{"uv":[282,268,31,26],"anchor":[19.0,22.5,16,3],"image":"paint/shoe-5-0.png"},{"uv":[321,268,49,27],"anchor":[27.311,23.5,15.977,5],"image":"paint/shoe-5-1.png"},{"uv":[378,268,61,27],"anchor":[34.0,23.5,17,5],"image":"paint/shoe-5-2.png"},{"uv":[447,268,48,27],"anchor":[26.754,23.5,12.307,5],"image":"paint/shoe-5-3.png"},{"uv":[503,268,32,28],"anchor":[20.0,24.5,15,6],"image":"paint/shoe-5-4.png"},{"uv":[543,268,55,26],"anchor":[24.357,22.5,41.329,5],"image":"paint/shoe-5-5.png"},{"uv":[606,268,70,26],"anchor":[31.0,22.5,51,5],"image":"paint/shoe-5-6.png"},{"uv":[684,268,56,26],"anchor":[24.8,22.5,38.08,5],"image":"paint/shoe-5-7.png"}]];
 const bytes=loadGardenBinary('native-examinees');
 const ROUTES = JSON.parse(document.getElementById('patrol-routes').textContent);
@@ -21213,9 +21215,13 @@ function pathAt(path, d) {
 }
 
 /* Preserve the published routes and per-role stride lengths. */
+const WEIGHT_RESPONSE = 15;
 const WALK=TUNING.map((actor,i)=>({
   beat:actor.cycleSec/2,reach:[.133,.142,.131,.133,.112,.127][i],
-  lift:actor.lift,knee:actor.maxKneeFlexDeg,bob:actor.bob,
+  lift:actor.lift,knee:actor.maxKneeFlexDeg,
+  // Compensate for the filter's gain at each role's step frequency, so its
+  // rendered pelvis travel matches the requested peak-to-peak distance.
+  bob:actor.bobPeakToPeak*Math.hypot(1,4*Math.PI/(actor.cycleSec*WEIGHT_RESPONSE)),
   lane:[14,13,14,14,12.5,13][i],
 }));
 const DOUBLE_SUPPORT=2*STANCE-1;
@@ -21263,7 +21269,7 @@ class Character{
     this.heading=directionAt(this.yaw);this.view=DIRECTIONS[artDirection(this.yaw)];
     this.dirLocal=[Math.sin(this.yaw),Math.cos(this.yaw)*GROUND_K];
     this.feet=createFeet(this);
-    this.balance={x:0,y:0,bob:0,lean:0,arm:0};
+    this.balance={x:0,bob:0};
     this.amp=0;this.T=this.style.beat*2;this.state='walk';
     this.action=null;
     this.startSegment();
@@ -21359,22 +21365,23 @@ class Character{
     const move=clamp((p-start)/(1-start),0,1);
     retireFoot(support);
     if(stride&&!s.first){
-      support.rocker=-10*RAD*(1-ease(clamp(p/.28,0,1)));
+      support.rocker=ROCKER.heelStrike*RAD*(1-ease(clamp(p/.28,0,1)));
       support.rockPoint=support.rocker<-.00001?'heel':'flat';
-      support.flex=p<.28?mix(4,9,ease(p/.28)):mix(9,3,ease((p-.28)/.72));
+      support.flex=p<.28?mix(4,9,ease(p/.28)):
+        mix(9,s.last?0:3,ease(clamp((p-.28)/.48,0,1)));
     }
     if(stride&&!s.last&&p>.76){
       const preToe=ease((p-.76)/.24);
-      support.rocker=16*RAD*preToe;
+      support.rocker=ROCKER.toeOff*RAD*preToe;
       support.rockPoint='toe';
-      support.flex=mix(3,10,preToe);
+      support.flex=mix(s.first?0:3,8,preToe);
     }
     if(move===0){
       retireFoot(foot);
       if(stride&&!s.first){
-        foot.rocker=16*RAD;
+        foot.rocker=ROCKER.toeOff*RAD;
         foot.rockPoint='toe';
-        foot.flex=10;
+        foot.flex=8;
       }
       return;
     }
@@ -21385,42 +21392,32 @@ class Character{
     const shift=easeSwing(move);
     foot.ground=s.from.map((v,i)=>mix(v,s.to[i],shift));
     foot.lift=h*lift;
-    foot.flex=stride?mix(10,4,ease(move))*(1-lift)+this.style.knee*lift:9*lift;
+    foot.flex=stride?mix(s.first?0:8,s.last?0:4,ease(move))*(1-lift)+this.style.knee*lift:9*lift;
     const release=stride&&!s.first?1-sstep(0,.36,move):0;
     const landing=stride&&!s.last?sstep(.61,1,move):0;
-    foot.rocker=RAD*(16*release-10*landing);
+    foot.rocker=RAD*(ROCKER.toeOff*release+ROCKER.heelStrike*landing);
     foot.rockPoint=release>.001?'toe':landing>.001?'heel':'flat';
     foot.stance=false;foot.swingKind=s.kind;
     if(move>.37)foot.artAngle=artDirection(s.yaw);
   }
 
   carryWeight(s,p,dt){
-    const moving=s.kind!=='idle';
     const isWalk=s.kind==='walk';
-    const mixRate=1-Math.exp(-dt*15);
-    const foot=moving?this.feet[1-s.side]:null;
-    // The pelvis settles between contacts, passes over the stance leg and
-    // rises through the other foot's clearance. Shoes stay in floor space.
-    const cross=moving?Math.sin(Math.PI*(.10+.90*p)):0;
-    const sign=moving?(s.side===0?-1:1):0;
-    const weight=isWalk?cross:moving?cross*.48:0;
+    const foot=s.kind==='idle'?null:this.feet[1-s.side];
+    const mixRate=1-Math.exp(-dt*WEIGHT_RESPONSE);
     const effect=isWalk?
       (s.first?sstep(0,.48,p):1)*(s.last?1-sstep(.58,1,p):1):0;
-    const press=p<.27?ease(p/.27):p<.63?1-ease((p-.27)/.36):.16*ease((p-.63)/.37);
-    const target={
-      x:foot?clamp((foot.ground[0]-this.x)*.14,-1.28,1.28)*weight:0,
-      y:foot?clamp((foot.ground[1]-this.y)*.09,-.63,.63)*weight:0,
-      bob:-this.style.bob*effect*press,
-      lean:(this.dirLocal[0]*.033+sign*.008)*weight,
-      arm:isWalk?sign*(2*ease(p)-1):0,
-    };
-    if(isWalk&&s.first)target.arm*=sstep(0,.45,p);
-    if(isWalk&&s.last)target.arm*=1-sstep(.68,1,p);
-    for(const key of Object.keys(this.balance))this.balance[key]+= (target[key]-this.balance[key])*mixRate;
-    this.balance.bob=isWalk?target.bob:this.balance.bob;
-    this.amp+=(Number(isWalk)-this.amp)*mixRate;
+    const cross=Math.sin(Math.PI*p)**2*(isWalk?1:.48);
+    const x=foot?clamp((foot.ground[0]-this.x)*.14,-1.28,1.28)*cross:0;
+    // +Y during the loaded heel, -Y through the passing stance. The value
+    // and slope join across steps. Keep filtering when coming to a stop.
+    const bob=isWalk?(this.style.bob*.5)*effect*Math.cos(2*Math.PI*(p-.20)):0;
+    this.balance.x+=(x-this.balance.x)*mixRate;
+    this.balance.bob+=(bob-this.balance.bob)*mixRate;
+    this.amp+=(effect-this.amp)*mixRate;
     if(isWalk)this.phase=this.walkBeat+p*.5;
   }
+
   apply(s,dt){
     const p=clamp(s.age/s.t,0,1);
     if(s.kind==='walk')this.placeRoot(s,p,dt);
@@ -21439,6 +21436,11 @@ class Character{
     }
     const foot=this.feet[s.side];
     foot.ground=s.to;foot.plant++;foot.artAngle=artDirection(s.yaw);retireFoot(foot);
+    if(s.kind==='walk'&&!s.last){
+      foot.rocker=ROCKER.heelStrike*RAD;
+      foot.rockPoint='heel';
+      foot.flex=4;
+    }
     this.steppingSide=1-s.side;
     if(s.kind==='walk'){
       this.walkBeat+=.5;
