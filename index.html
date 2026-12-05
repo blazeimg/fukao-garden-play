@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="9e1c96ecaa78"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="3665852a403a"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -20595,18 +20595,203 @@ window.addEventListener('pagehide',stopWishBell);
 <script type="application/octet-stream" id="patrol-lower-atlas">spring-assets/f0118ff66c72/art-3e96c8e97c212f8f.png</script>
 <script type="application/json" id="patrol-atlas">spring-assets/f0118ff66c72/art-06bb72a4098473b6.png</script>
 <script type="application/json" id="patrol-turn-atlas">spring-assets/f0118ff66c72/art-1ea27436d89d4766.png</script>
+<script id="native-examinees" type="application/octet-stream" data-url="spring-assets/3665852a403a/examinees-8a0a67636d39cc60.riv" data-bytes="6072258"></script>
 <script>
-async function makeSpringPatrol(canvas) {
+/* Render the weighted .riv artboards into the foreground compositor's texture. */
+async function openNativeExaminees(bytes,sceneReady,art,tuning) {
+  const [buffer]=await Promise.all([bytes,sceneReady]);
+  const program=new rive.RiveFile({buffer,enableRiveAssetCDN:false});
+  await program.init();
+  if(!program.file) throw Error('六人原生 Rive 未载入');
+  const runtime=program.runtime;
+  const atlas=document.createElement('canvas');
+  const ink=runtime.makeRenderer(atlas);
+  const {width,height,center:[cx,cy],boards}=art;
+  const casts=new Map();
+  const rad=Math.PI/180;
+  const sprites=new Map();
+  const telemetry=new Map();
+  let tileWidth,tileHeight;
+  const rotate=(x,y,angle)=>[x*Math.cos(angle)-y*Math.sin(angle),x*Math.sin(angle)+y*Math.cos(angle)];
+  const coord=m=>[m.tx,m.ty];
+  const angleOf=m=>Math.atan2(m.xy,m.xx);
+  const normalize=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const inspect=new URLSearchParams(location.search).get('qa')==='1';
+
+  function figure(actor,view){
+    const key=actor+':'+view;
+    if(casts.has(key))return casts.get(key);
+    const board=program.file.artboardByName('Examinee '+key);
+    const data=boards[key];
+    if(!board||!data)throw Error('Rive 人物画板缺失 '+key);
+    const clip=name=>new runtime.LinearAnimationInstance(board.animationByName(name),board);
+    const parts={
+      board,data,motion:clip('Walk follow-through'),
+      body:board.node('Upper body stage'),
+      upper:{torso:board.rootBone('torso'),head:board.rootBone('head'),hem:board.rootBone('hem'),pelvis:board.rootBone('pelvis')},
+      arms:[0,1].map(i=>({
+        shoulder:board.rootBone('arm '+i+' shoulder'),
+        elbow:board.bone('arm '+i+' elbow'),
+        cuff:board.bone('arm '+i+' cuff'),
+      })),
+      legs:[0,1].map(i=>{
+        const label='leg '+i+' ';
+        return {hip:board.rootBone(label+'hip'),knee:board.bone(label+'knee'),ankle:board.bone(label+'ankle'),
+          placement:board.node(label+'placement'),shoeClip:clip(label+'shoe direction'),shoe:-1};
+      }),
+    };
+    casts.set(key,parts);
+    return parts;
+  }
+
+  function pose(ch,sprite,part,shoes,scale) {
+    const {board,data,body,motion,upper,arms,legs}=part;
+    const spec=tuning[ch.actor];
+    const phase=((ch.phase%1)+1)%1;
+    motion.time=phase*spec.cycleSec;
+    motion.apply(1);
+    for(const item of ['torso','head','hem']) upper[item].rotation*=ch.amp;
+    const lean=upper.torso.rotation+ch.balance.lean*.55;
+    upper.torso.rotation=lean;
+    upper.pelvis.rotation=lean*.46;
+    upper.head.x=upper.torso.y*lean*.40;
+    upper.hem.x=lean*9;
+    upper.hem.y=(sprite.e.hemY??(sprite.e.bottom-sprite.artic.hips.reduce((sum,b)=>sum+b[1],0)/2))-
+      sprite.e.bottom-sprite.H*.15;
+    arms.forEach((arm,i)=>{
+      const rest=data.arms[i];
+      arm.shoulder.rotation=rest+(arm.shoulder.rotation-rest)*ch.amp+lean*.57;
+      arm.elbow.rotation*=ch.amp;
+      arm.cuff.rotation*=ch.amp;
+    });
+    body.x=cx+ch.balance.x/scale;
+    body.y=cy+(ch.balance.bob+ch.balance.y)/scale;
+    const legFrames=legs.map((leg,i)=>{
+      const f=ch.feet[i], item=shoes[f.artAngle];
+      const [soleX,soleY,ankleX,ankleY]=item.anchor;
+      const [,,shoeWidth]=item.uv;
+      const specLeg=data.legs[i];
+      const shoeScale=ch.scaleAt(f.ground[1])*320/ch.frontHeight/scale;
+      // Pick and retain the planted artwork. The heel/toe anchor is world-space;
+      // the ankle moves around it, even when the body changes viewing direction.
+      const direction=f.artAngle>0&&f.artAngle<4?1:f.artAngle>4?-1:
+        f.artAngle===0?1:-1;
+      const rocker=f.rocker*direction;
+      const rockX=(f.rockPoint==='toe'?.23:f.rockPoint==='heel'?-.22:0)*shoeWidth*direction;
+      const contact=[
+        cx+(f.ground[0]-ch.x)/scale+rockX*shoeScale,
+        cy+(f.ground[1]-ch.y-f.lift)/scale,
+      ];
+      const localPivot=[(soleX+rockX-ankleX)*shoeScale,(soleY-ankleY)*shoeScale];
+      const ankleOffset=rotate(localPivot[0],localPivot[1],rocker);
+      const target=[contact[0]-ankleOffset[0],contact[1]-ankleOffset[1]];
+
+      const shin=specLeg.shin;
+      const kneeAngle=f.flex*rad*(f.bendDirection??(i===0?-1:1));
+      const cover=10/scale;
+      const hip=[body.x+specLeg.hipX,body.y-specLeg.hemHeight-cover];
+      const dy=target[1]-hip[1];
+      let dx=target[0]-hip[0];
+      const joint=Math.sin(kneeAngle)*shin;
+      const shortest=Math.hypot(1+shin*Math.cos(kneeAngle),joint);
+      if(Math.hypot(dx,dy)<shortest){
+        const side=Math.sign(dx)||-Math.sign(specLeg.hipX)||1;
+        dx=side*Math.sqrt(Math.max(0,shortest**2-dy**2));
+      }
+      const distance=Math.hypot(dx,dy);
+      const heading=Math.atan2(dy,dx);
+      const thigh=Math.max(1,Math.sqrt(Math.max(0,distance**2-joint**2))-shin*Math.cos(kneeAngle));
+      const solved=Math.hypot(thigh+shin*Math.cos(kneeAngle),joint);
+      const hipAngle=heading-Math.atan2(joint,thigh+shin*Math.cos(kneeAngle));
+      leg.placement.x=target[0]-Math.cos(heading)*solved;
+      leg.placement.y=target[1]-Math.sin(heading)*solved;
+      leg.placement.rotation=hipAngle;
+      leg.hip.length=thigh;
+      leg.knee.rotation=kneeAngle;
+      leg.ankle.rotation=normalize(rocker-hipAngle-kneeAngle);
+      leg.ankle.scaleX=shoeScale;
+      leg.ankle.scaleY=shoeScale;
+      if(leg.shoe!==f.artAngle){
+        leg.shoeClip.time=(f.artAngle+.25)/10;
+        leg.shoeClip.apply(1);
+        leg.shoe=f.artAngle;
+      }
+      return {leg, localPivot, cover, hem:body.y-specLeg.hemHeight,
+        expected:contact, nominalShin:shin, angleDirection:direction, flex:f.flex};
+    });
+    board.advance(0);
+    if(inspect){
+      const inWorld=([x,y])=>[ch.x+(x-cx)*scale,ch.y+(y-cy)*scale];
+      telemetry.set(ch.actor,{
+        name:board.name, pelvis:inWorld([body.x,body.y]), phase,
+        upper:[upper.torso.rotation,upper.head.rotation,upper.hem.rotation].map(v=>v/rad),
+        feet:legFrames.map(({leg,localPivot,hem,expected,nominalShin,angleDirection})=>{
+          const knee=leg.knee.worldTransform();
+          const ankle=leg.ankle.worldTransform();
+          const a=coord(ankle), k=coord(knee);
+          const rotation=angleOf(ankle);
+          const offset=rotate(localPivot[0],localPivot[1],rotation);
+          const foot={
+            sole:inWorld([a[0]+offset[0],a[1]+offset[1]]),
+            expected:inWorld(expected), hip:inWorld([leg.placement.x,leg.placement.y]),
+            knee:inWorld(k), ankle:inWorld(a), shinRatio:Math.hypot(a[0]-k[0],a[1]-k[1])/nominalShin,
+            flex:Math.abs(leg.knee.rotation)/rad, rocker:rotation*angleDirection/rad,
+            overlap:(hem-leg.placement.y)*scale, inkVariant:leg.shoe,
+          };
+          knee.delete();ankle.delete();
+          return foot;
+        }),
+      });
+    }
+  }
+
+  return {
+    render(entries,quality) {
+      const newWidth=Math.round(width*quality), newHeight=Math.round(height*quality);
+      if(tileWidth!==newWidth||tileHeight!==newHeight){
+        tileWidth=newWidth;tileHeight=newHeight;
+        atlas.width=3*tileWidth;atlas.height=2*tileHeight;
+      }
+      ink.clear();
+      telemetry.clear();
+      sprites.clear();
+      for(const [index,{actor,sprite,shoes}] of entries.entries()){
+        const part=figure(actor.actor,sprite.view);
+        const scale=actor.scale*320/sprite.H;
+        pose(actor,sprite,part,shoes,scale);
+        const x=index%3*tileWidth,y=Math.floor(index/3)*tileHeight;
+        ink.save();
+        ink.align(runtime.Fit.fill,runtime.Alignment.center,
+          {minX:x,minY:y,maxX:x+tileWidth,maxY:y+tileHeight},part.board.bounds);
+        part.board.draw(ink);
+        ink.restore();
+        sprites.set(actor.actor,{bounds:[actor.x-cx*scale,actor.y-cy*scale,width*scale,height*scale],
+          uv:[x/atlas.width,y/atlas.height,(x+tileWidth)/atlas.width,(y+tileHeight)/atlas.height]});
+      }
+      ink.flush();
+      runtime.resolveAnimationFrame();
+      return atlas;
+    },
+    sample(actor,sprite,shoes){
+      pose(actor,sprite,figure(actor.actor,sprite.view),shoes,actor.scale*320/sprite.H);
+    },
+    sprite(index){return sprites.get(index);},
+    inspect(index){return telemetry.get(index);},
+  };
+}
+
+async function makeSpringPatrol(canvas, sceneReady) {
 'use strict';
 const DATA = JSON.parse(document.getElementById('patrol-rig').textContent);
-const LOWER = JSON.parse(document.getElementById('patrol-lower-rig').textContent);
-const ART = JSON.parse(document.getElementById('patrol-articulated').textContent);
+const REGISTERED_ART = JSON.parse(document.getElementById('patrol-articulated').textContent);
+const NATIVE = {"center":[144,354],"width":288,"height":390,"boards":{"0:front":{"arms":[1.4747076112775297,1.8375016165855822],"legs":[{"hipX":16,"hemHeight":54.73,"thigh":30.331899999999997,"shin":26.898099999999992},{"hipX":-15,"hemHeight":54.67,"thigh":30.300100000000004,"shin":26.869899999999998}]},"0:front-right":{"arms":[1.4250970091453818,1.8326665157955038],"legs":[{"hipX":11,"hemHeight":60.4,"thigh":33.867000000000004,"shin":30.033},{"hipX":-22,"hemHeight":62.4,"thigh":34.92700000000001,"shin":30.973}]},"0:right":{"arms":[1.7029110484611725,1.8127547949806344],"legs":[{"hipX":-15,"hemHeight":56.67,"thigh":31.890100000000004,"shin":28.279899999999998},{"hipX":-10,"hemHeight":55,"thigh":31.005000000000003,"shin":27.494999999999997}]},"0:back-right":{"arms":[1.725465038551827,1.3304448259329358],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back":{"arms":[1.724415116835062,1.30970774294273],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back-left":{"arms":[1.7296612677503462,1.3323407969843173],"legs":[{"hipX":-6,"hemHeight":55.47,"thigh":30.194100000000002,"shin":26.775899999999996},{"hipX":19,"hemHeight":54,"thigh":29.415000000000003,"shin":26.084999999999997}]},"0:left":{"arms":[1.4340212521053344,1.8054546781228389],"legs":[{"hipX":8,"hemHeight":54.2,"thigh":29.521000000000004,"shin":26.179},{"hipX":13,"hemHeight":54.53,"thigh":29.6959,"shin":26.3341}]},"0:front-left":{"arms":[1.409835375728799,1.8281310289658972],"legs":[{"hipX":23,"hemHeight":55.4,"thigh":30.157000000000004,"shin":26.743000000000002},{"hipX":-8,"hemHeight":55.87,"thigh":30.406100000000006,"shin":26.9639}]},"1:front":{"arms":[1.2880574869481853,1.5587487169407106],"legs":[{"hipX":17,"hemHeight":34,"thigh":19.345000000000002,"shin":17.154999999999998},{"hipX":-7,"hemHeight":34.8,"thigh":19.769,"shin":17.531}]},"1:front-right":{"arms":[1.3228786567003783,1.6991195544806914],"legs":[{"hipX":10,"hemHeight":35,"thigh":21.465,"shin":19.035},{"hipX":-10,"hemHeight":37,"thigh":22.525000000000002,"shin":19.974999999999998}]},"1:right":{"arms":[1.346085158380254,1.5605925993009424],"legs":[{"hipX":-18,"hemHeight":32.07,"thigh":19.912100000000002,"shin":17.657899999999998},{"hipX":-13,"hemHeight":31.4,"thigh":19.557,"shin":17.343}]},"1:back-right":{"arms":[1.8016505932586226,1.4711276743037347],"legs":[{"hipX":-18,"hemHeight":38.13,"thigh":23.123900000000003,"shin":20.5061},{"hipX":-5,"hemHeight":35.67,"thigh":21.820100000000004,"shin":19.349899999999998}]},"1:back":{"arms":[1.8557704993177384,1.6464094700317267],"legs":[{"hipX":-15,"hemHeight":36,"thigh":20.935000000000002,"shin":18.564999999999998},{"hipX":16,"hemHeight":33.73,"thigh":19.7319,"shin":17.498099999999997}]},"1:back-left":{"arms":[1.8130420382984442,1.454124317912768],"legs":[{"hipX":-4,"hemHeight":36.2,"thigh":22.101000000000003,"shin":19.599},{"hipX":15,"hemHeight":34.33,"thigh":21.1099,"shin":18.7201}]},"1:left":{"arms":[1.3571434281945702,1.4544965983992397],"legs":[{"hipX":-1,"hemHeight":29.2,"thigh":18.391000000000002,"shin":16.309},{"hipX":5,"hemHeight":28,"thigh":17.755000000000003,"shin":15.744999999999997}]},"1:front-left":{"arms":[1.3183504065852119,1.6855079020952974],"legs":[{"hipX":17,"hemHeight":35,"thigh":21.465,"shin":19.035},{"hipX":-5,"hemHeight":36.33,"thigh":22.169900000000002,"shin":19.660099999999996}]},"2:front":{"arms":[1.4587673643689087,1.8431011370558348],"legs":[{"hipX":19,"hemHeight":90.51,"thigh":48.7653,"shin":43.2447},{"hipX":-19,"hemHeight":98.86,"thigh":53.1908,"shin":47.1692}]},"2:front-right":{"arms":[1.4340212521053344,1.818713996889415],"legs":[{"hipX":16,"hemHeight":92.2,"thigh":49.661,"shin":44.039},{"hipX":-20,"hemHeight":92.67,"thigh":49.9101,"shin":44.2599}]},"2:right":{"arms":[1.68708283949797,1.784425465362507],"legs":[{"hipX":-18,"hemHeight":97.31,"thigh":52.3693,"shin":46.4407},{"hipX":-13,"hemHeight":96.64,"thigh":52.0142,"shin":46.1258}]},"2:back-right":{"arms":[1.7096813423151098,1.3361379754669545],"legs":[{"hipX":-18,"hemHeight":93.13,"thigh":50.1539,"shin":44.476099999999995},{"hipX":7,"hemHeight":89.13,"thigh":48.0339,"shin":42.59609999999999}]},"2:back":{"arms":[1.5042281630190728,1.3001011955783808],"legs":[{"hipX":-16,"hemHeight":98.72,"thigh":53.116600000000005,"shin":47.10339999999999},{"hipX":25,"hemHeight":99.07,"thigh":53.302099999999996,"shin":47.2679}]},"2:back-left":{"arms":[1.7001770692669318,1.3456609365497925],"legs":[{"hipX":-4,"hemHeight":91.6,"thigh":49.342999999999996,"shin":43.757},{"hipX":16,"hemHeight":91.73,"thigh":49.4119,"shin":43.8181}]},"2:left":{"arms":[1.4298026143117724,1.803553493293734],"legs":[{"hipX":8,"hemHeight":90.2,"thigh":48.601000000000006,"shin":43.099},{"hipX":13,"hemHeight":90.53,"thigh":48.7759,"shin":43.2541}]},"2:front-left":{"arms":[1.4382447944982226,1.8168251339305812],"legs":[{"hipX":22,"hemHeight":92.53,"thigh":49.8359,"shin":44.1941},{"hipX":-9,"hemHeight":91.93,"thigh":49.517900000000004,"shin":43.9121}]},"3:front":{"arms":[1.423228255480902,1.8390998889100072],"legs":[{"hipX":19,"hemHeight":80.93,"thigh":44.21790000000001,"shin":39.2121},{"hipX":-20,"hemHeight":82.33,"thigh":44.959900000000005,"shin":39.870099999999994}]},"3:front-right":{"arms":[1.4414155843228618,1.8073541363389125],"legs":[{"hipX":14,"hemHeight":80.6,"thigh":44.043,"shin":39.056999999999995},{"hipX":-17,"hemHeight":81.47,"thigh":44.5041,"shin":39.4659}]},"3:right":{"arms":[1.682135211121561,1.7755183870056916],"legs":[{"hipX":-12,"hemHeight":81.27,"thigh":44.3981,"shin":39.3719},{"hipX":-8,"hemHeight":80.87,"thigh":44.1861,"shin":39.1839}]},"3:back-right":{"arms":[1.7001770692669318,1.359062837583447],"legs":[{"hipX":-25,"hemHeight":84,"thigh":45.845,"shin":40.655},{"hipX":1,"hemHeight":81.27,"thigh":44.3981,"shin":39.3719}]},"3:back":{"arms":[1.5042281630190728,1.3003560970233798],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left":{"arms":[1.7275638489634044,1.3533094134673687],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:left":{"arms":[1.4403583604647137,1.767118511074863],"legs":[{"hipX":6,"hemHeight":80.07,"thigh":43.7621,"shin":38.8079},{"hipX":12,"hemHeight":80.47,"thigh":43.9741,"shin":38.9959}]},"3:front-left":{"arms":[1.4477649582124035,1.809251856605476],"legs":[{"hipX":22,"hemHeight":81.27,"thigh":44.3981,"shin":39.3719},{"hipX":-10,"hemHeight":82,"thigh":44.785000000000004,"shin":39.714999999999996}]},"4:front":{"arms":[1.297679656563838,1.4700153277102288],"legs":[{"hipX":18,"hemHeight":31.87,"thigh":18.216100000000004,"shin":16.1539},{"hipX":-14,"hemHeight":30.8,"thigh":17.649,"shin":15.650999999999996}]},"4:front-right":{"arms":[1.3247675196592121,1.6747216312400757],"legs":[{"hipX":10,"hemHeight":34.33,"thigh":20.0499,"shin":17.780099999999997},{"hipX":-9,"hemHeight":33.93,"thigh":19.8379,"shin":17.5921}]},"4:right":{"arms":[1.3437529600402032,1.5707963267948966],"legs":[{"hipX":-13,"hemHeight":30.8,"thigh":18.179,"shin":16.121},{"hipX":-8,"hemHeight":29.87,"thigh":17.686100000000003,"shin":15.683900000000001}]},"4:back-right":{"arms":[1.7997459894948062,1.47219240984687],"legs":[{"hipX":-15,"hemHeight":36,"thigh":20.935000000000002,"shin":18.564999999999998},{"hipX":-3,"hemHeight":33.53,"thigh":19.6259,"shin":17.4041}]},"4:back":{"arms":[1.875348223619368,1.6638600555193146],"legs":[{"hipX":-15,"hemHeight":32,"thigh":18.815,"shin":16.685},{"hipX":17,"hemHeight":31,"thigh":18.285,"shin":16.215}]},"4:back-left":{"arms":[1.8111478276568571,1.453063751990803],"legs":[{"hipX":-6,"hemHeight":33.47,"thigh":20.124100000000002,"shin":17.845899999999997},{"hipX":10,"hemHeight":32.33,"thigh":19.5199,"shin":17.3101}]},"4:left":{"arms":[1.37447414251493,1.4641115807986052],"legs":[{"hipX":10,"hemHeight":32,"thigh":19.345000000000002,"shin":17.154999999999998},{"hipX":15,"hemHeight":32,"thigh":19.345000000000002,"shin":17.154999999999998}]},"4:front-left":{"arms":[1.328550615291349,1.6991195544806914],"legs":[{"hipX":15,"hemHeight":34.33,"thigh":20.5799,"shin":18.2501},{"hipX":-7,"hemHeight":33,"thigh":19.875,"shin":17.625}]},"5:front":{"arms":[1.3102082301557683,1.6638600555193146],"legs":[{"hipX":17,"hemHeight":67.8,"thigh":36.729,"shin":32.571},{"hipX":-15,"hemHeight":70.33,"thigh":38.069900000000004,"shin":33.760099999999994}]},"5:front-right":{"arms":[1.345660936549792,1.7086265262784037],"legs":[{"hipX":14,"hemHeight":74,"thigh":40.545,"shin":35.955},{"hipX":-8,"hemHeight":74.87,"thigh":41.0061,"shin":36.3639}]},"5:right":{"arms":[1.3531874171433553,1.6269171094960733],"legs":[{"hipX":-15,"hemHeight":71.67,"thigh":39.310100000000006,"shin":34.859899999999996},{"hipX":-10,"hemHeight":70,"thigh":38.425000000000004,"shin":34.074999999999996}]},"5:back-right":{"arms":[1.7966137566870388,1.4453712416988553],"legs":[{"hipX":-16,"hemHeight":76,"thigh":41.605000000000004,"shin":36.894999999999996},{"hipX":2,"hemHeight":74,"thigh":40.545,"shin":35.955}]},"5:back":{"arms":[1.8290044127922411,1.5707963267948966],"legs":[{"hipX":-15,"hemHeight":69.33,"thigh":38.069900000000004,"shin":33.760099999999994},{"hipX":16,"hemHeight":66.73,"thigh":36.691900000000004,"shin":32.5381}]},"5:back-left":{"arms":[1.795931717040001,1.4213806168784289],"legs":[{"hipX":-6,"hemHeight":75.47,"thigh":41.8541,"shin":37.115899999999996},{"hipX":11,"hemHeight":74.4,"thigh":41.287000000000006,"shin":36.613}]},"5:left":{"arms":[1.366756204039422,1.4598357035698148],"legs":[{"hipX":12,"hemHeight":72.93,"thigh":40.50790000000001,"shin":35.9221},{"hipX":17,"hemHeight":73.6,"thigh":40.863,"shin":36.236999999999995}]},"5:front-left":{"arms":[1.3304448259329358,1.694886631035505],"legs":[{"hipX":16,"hemHeight":74,"thigh":41.075,"shin":36.425},{"hipX":-7,"hemHeight":74.8,"thigh":41.499,"shin":36.800999999999995}]},"3:back-left~back 1":{"arms":[1.714733693481396,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 2":{"arms":[1.7014764001528853,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 3":{"arms":[1.687800930933977,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 4":{"arms":[1.673690367530351,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 5":{"arms":[1.6591060861273799,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 6":{"arms":[1.64403003690558,1.1215362141830159],"legs":[{"hipX":-7,"hemHeight":80.8,"thigh":44.149,"shin":39.150999999999996},{"hipX":15,"hemHeight":80.67,"thigh":44.0801,"shin":39.0899}]},"3:back-left~back 7":{"arms":[1.628470389804164,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 8":{"arms":[1.6123976704183274,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 9":{"arms":[1.595782222511114,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 10":{"arms":[1.5786321595790833,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 11":{"arms":[1.5609306869822899,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 12":{"arms":[1.5426360297839685,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"3:back-left~back 13":{"arms":[1.5237320329624022,1.1215362141830159],"legs":[{"hipX":-16,"hemHeight":81.2,"thigh":44.891000000000005,"shin":39.809},{"hipX":23,"hemHeight":80.4,"thigh":44.467000000000006,"shin":39.433}]},"0:back~back-right 1":{"arms":[1.72448862249534,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 2":{"arms":[1.7245726269144048,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 3":{"arms":[1.7246461289866633,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 4":{"arms":[1.7247091294292984,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 5":{"arms":[1.7247826283892032,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 6":{"arms":[1.7248666251470899,1.1215362141830159],"legs":[{"hipX":-20,"hemHeight":57,"thigh":31.005000000000003,"shin":27.494999999999997},{"hipX":22,"hemHeight":54.4,"thigh":29.627000000000006,"shin":26.273}]},"0:back~back-right 7":{"arms":[1.7249401205126598,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 8":{"arms":[1.725013614199716,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 9":{"arms":[1.7250976049286557,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 10":{"arms":[1.7251710950164174,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 11":{"arms":[1.7252340851824393,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 12":{"arms":[1.7253075721480782,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]},"0:back~back-right 13":{"arms":[1.725391555191792,1.1215362141830159],"legs":[{"hipX":-27,"hemHeight":65.53,"thigh":36.5859,"shin":32.4441},{"hipX":0,"hemHeight":59.33,"thigh":33.2999,"shin":29.530099999999997}]}}};
+const TUNING = [{"id":0,"name":"00_绿袍抱书","persona":"沉稳温润","cycleSec":1.18,"speed":56,"lift":7.4,"bob":3.8,"hipRangeDeg":[-19,20],"maxKneeFlexDeg":24,"freeArmDeg":[-15,18],"elbowFlexDeg":[8,18],"hemSwayDeg":3.6,"headLagCycle":0.1},{"id":1,"name":"01_朱砂绣裙","persona":"轻快灵动","cycleSec":1.08,"speed":58,"lift":8.2,"bob":4.5,"hipRangeDeg":[-21,22],"maxKneeFlexDeg":28,"freeArmDeg":[-17,21],"elbowFlexDeg":[10,22],"hemSwayDeg":6.2,"headLagCycle":0.1},{"id":2,"name":"02_青帽卷纸","persona":"俊逸潇洒","cycleSec":1.12,"speed":57,"lift":8.0,"bob":4.2,"hipRangeDeg":[-20,21],"maxKneeFlexDeg":26,"freeArmDeg":[-16,20],"elbowFlexDeg":[9,20],"hemSwayDeg":3.2,"headLagCycle":0.1},{"id":3,"name":"03_黛袍木匣","persona":"端方笃定","cycleSec":1.2,"speed":55,"lift":7.2,"bob":3.6,"hipRangeDeg":[-18,19],"maxKneeFlexDeg":23,"freeArmDeg":[-14,17],"elbowFlexDeg":[8,17],"hemSwayDeg":3.4,"headLagCycle":0.11},{"id":4,"name":"04_青衣高辫","persona":"清雅明快","cycleSec":1.1,"speed":57.5,"lift":8.1,"bob":4.4,"hipRangeDeg":[-20,22],"maxKneeFlexDeg":27,"freeArmDeg":[-17,20],"elbowFlexDeg":[10,22],"hemSwayDeg":4.8,"headLagCycle":0.09},{"id":5,"name":"05_紫襦长辫","persona":"温婉娉婷","cycleSec":1.15,"speed":56.5,"lift":7.6,"bob":4.0,"hipRangeDeg":[-19,20],"maxKneeFlexDeg":25,"freeArmDeg":[-16,19],"elbowFlexDeg":[9,20],"hemSwayDeg":5.6,"headLagCycle":0.1}];
+const SHOES = [[{"uv":[4,4,36,25],"anchor":[24.5,21.5,20,3],"image":"paint/shoe-0-0.png"},{"uv":[48,4,48,26],"anchor":[24.4,22.5,14.772,5],"image":"paint/shoe-0-1.png"},{"uv":[104,4,60,26],"anchor":[30.5,22.5,16,5],"image":"paint/shoe-0-2.png"},{"uv":[172,4,47,26],"anchor":[23.892,22.5,11.625,5],"image":"paint/shoe-0-3.png"},{"uv":[227,4,38,27],"anchor":[22.0,23.5,19,4],"image":"paint/shoe-0-4.png"},{"uv":[273,4,56,27],"anchor":[26.817,23.5,41.298,4],"image":"paint/shoe-0-5.png"},{"uv":[337,4,71,27],"anchor":[34.0,23.5,51,4],"image":"paint/shoe-0-6.png"},{"uv":[416,4,57,27],"anchor":[27.296,23.5,38.624,4],"image":"paint/shoe-0-7.png"}],[{"uv":[525,4,30,26],"anchor":[14.0,22.5,14,4],"image":"paint/shoe-1-0.png"},{"uv":[563,4,43,25],"anchor":[23.889,21.5,12.653,6],"image":"paint/shoe-1-1.png"},{"uv":[614,4,54,25],"anchor":[30.0,21.5,13,6],"image":"paint/shoe-1-2.png"},{"uv":[676,4,43,25],"anchor":[23.889,21.5,9.269,6],"image":"paint/shoe-1-3.png"},{"uv":[727,4,29,25],"anchor":[17.0,21.5,14,4],"image":"paint/shoe-1-4.png"},{"uv":[4,92,41,25],"anchor":[24.837,21.5,31.223,6],"image":"paint/shoe-1-5.png"},{"uv":[53,92,52,25],"anchor":[31.5,21.5,39,6],"image":"paint/shoe-1-6.png"},{"uv":[113,92,42,25],"anchor":[25.442,21.5,30.47,6],"image":"paint/shoe-1-7.png"}],[{"uv":[207,92,38,26],"anchor":[19.5,22.5,21,3],"image":"paint/shoe-2-0.png"},{"uv":[253,92,51,27],"anchor":[25.5,23.5,17.563,4],"image":"paint/shoe-2-1.png"},{"uv":[312,92,64,27],"anchor":[32.0,23.5,20,4],"image":"paint/shoe-2-2.png"},{"uv":[384,92,51,27],"anchor":[25.5,23.5,15.172,4],"image":"paint/shoe-2-3.png"},{"uv":[443,92,37,27],"anchor":[23.0,23.5,20,4],"image":"paint/shoe-2-4.png"},{"uv":[488,92,52,26],"anchor":[26.0,22.5,34.509,3],"image":"paint/shoe-2-5.png"},{"uv":[548,92,66,26],"anchor":[33.0,22.5,43,3],"image":"paint/shoe-2-6.png"},{"uv":[622,92,53,26],"anchor":[26.5,22.5,33.165,3],"image":"paint/shoe-2-7.png"}],[{"uv":[4,180,39,26],"anchor":[19.0,22.5,22,4],"image":"paint/shoe-3-0.png"},{"uv":[51,180,46,27],"anchor":[25.825,23.5,15.777,5],"image":"paint/shoe-3-1.png"},{"uv":[105,180,57,27],"anchor":[32.0,23.5,17,5],"image":"paint/shoe-3-2.png"},{"uv":[170,180,45,27],"anchor":[25.263,23.5,12.474,5],"image":"paint/shoe-3-3.png"},{"uv":[223,180,34,25],"anchor":[21.0,21.5,17,4],"image":"paint/shoe-3-4.png"},{"uv":[265,180,53,27],"anchor":[24.918,23.5,33.034,5],"image":"paint/shoe-3-5.png"},{"uv":[326,180,67,27],"anchor":[31.5,23.5,41,5],"image":"paint/shoe-3-6.png"},{"uv":[401,180,54,27],"anchor":[25.388,23.5,31.743,5],"image":"paint/shoe-3-7.png"}],[{"uv":[507,180,26,26],"anchor":[14.0,22.5,12,4],"image":"paint/shoe-4-0.png"},{"uv":[541,180,57,26],"anchor":[29.704,22.5,17.71,5],"image":"paint/shoe-4-1.png"},{"uv":[606,180,71,26],"anchor":[37.0,22.5,19,5],"image":"paint/shoe-4-2.png"},{"uv":[685,180,56,26],"anchor":[29.183,22.5,13.85,5],"image":"paint/shoe-4-3.png"},{"uv":[4,268,31,25],"anchor":[18.0,21.5,14,4],"image":"paint/shoe-4-4.png"},{"uv":[43,268,52,26],"anchor":[23.636,22.5,38.102,6],"image":"paint/shoe-4-5.png"},{"uv":[103,268,66,26],"anchor":[30.0,22.5,47,6],"image":"paint/shoe-4-6.png"},{"uv":[177,268,53,26],"anchor":[24.091,22.5,35.422,6],"image":"paint/shoe-4-7.png"}],[{"uv":[282,268,31,26],"anchor":[19.0,22.5,16,3],"image":"paint/shoe-5-0.png"},{"uv":[321,268,49,27],"anchor":[27.311,23.5,15.977,5],"image":"paint/shoe-5-1.png"},{"uv":[378,268,61,27],"anchor":[34.0,23.5,17,5],"image":"paint/shoe-5-2.png"},{"uv":[447,268,48,27],"anchor":[26.754,23.5,12.307,5],"image":"paint/shoe-5-3.png"},{"uv":[503,268,32,28],"anchor":[20.0,24.5,15,6],"image":"paint/shoe-5-4.png"},{"uv":[543,268,55,26],"anchor":[24.357,22.5,41.329,5],"image":"paint/shoe-5-5.png"},{"uv":[606,268,70,26],"anchor":[31.0,22.5,51,5],"image":"paint/shoe-5-6.png"},{"uv":[684,268,56,26],"anchor":[24.8,22.5,38.08,5],"image":"paint/shoe-5-7.png"}]];
+const bytes=loadGardenBinary('native-examinees');
 const ROUTES = JSON.parse(document.getElementById('patrol-routes').textContent);
 const OCC = JSON.parse(document.getElementById('patrol-occluders').textContent);
 const COUNTER_DEPTH = [{"name":"jar","node":"Player fortune jar","box":[-46,-135,53,19],"src":"spring-assets/f0118ff66c72/art-70d38ea323569253.png"},{"name":"stick","node":"Released fortune stick","box":[-7.12,-30.0,7.12,70.11],"src":"spring-assets/f0118ff66c72/art-bb0f3fa4a7e9453d.png"},{"name":"lantern1","box":[-25,-5,25,104],"src":"spring-assets/f0118ff66c72/art-fdc29b9493845380.png"},{"name":"leaf","box":[-57,-91,12,14],"src":"spring-assets/f0118ff66c72/art-2ccd3593526a7202.png"},{"name":"bamboo-1","box":[-7.126,-56.511,7.225,15.34],"src":"spring-assets/f0118ff66c72/art-8a1423d7bc48f211.png"},{"name":"bamboo-2","box":[-7.225,-56.709,7.324,15.34],"src":"spring-assets/f0118ff66c72/art-94cc80435ca5645f.png"},{"name":"bamboo-3","box":[-7.918,-56.808,8.016,15.34],"src":"spring-assets/f0118ff66c72/art-0253a4bdbd69e61c.png"},{"name":"bamboo-4","box":[-7.522,-56.808,7.621,15.34],"src":"spring-assets/f0118ff66c72/art-e46e2fbd32b77677.png"},{"name":"bamboo-5","box":[-7.522,-56.511,7.621,15.34],"src":"spring-assets/f0118ff66c72/art-e8f077b6353f07f2.png"},{"name":"bamboo-6","box":[-6.532,-56.808,6.631,15.34],"src":"spring-assets/f0118ff66c72/art-951ad814c58d05a5.png"},{"name":"bamboo-7","box":[-6.73,-56.808,6.829,15.34],"src":"spring-assets/f0118ff66c72/art-2df2f8024ef850e3.png"}];
-const MAP_W = DATA.map[0], MAP_H = DATA.map[1];
-const STANCE = 0.6;          // 支撑相占一个步态周期的比例
-const GRID = 4;              // 网格步长（立绘像素）
+const STANCE = .58;
 const GROUND_K = 0.55;
 const DIRECTIONS=['front','front-right','right','back-right','back','back-left','left','front-left'];
 const DIRECTION_LABELS=['正面','右前','右侧','右后','背面','左后','左侧','左前'];
@@ -20736,189 +20921,40 @@ function interpLine(line, x) {
 }
 
 
-function buildSprite(e, view, atlasW, atlasH, actor) {
-  const fixed=LOWER.poses[actor+':'+view];
-  const spr={e:{...e,soles:fixed.soles},view,H:e.bottom-e.top,artic:ART.poses[actor+':'+view]};
-  spr.body=mesh([0,0,e.w,e.h,e.ax,e.ay],atlasW,atlasH,spr,fixed,-1);
-  spr.parts=fixed.parts.map((p,i)=>mesh(p,...LOWER.size,spr,fixed,i));
-  return spr;
+
+const SPRITES=DATA.actors.map((actor,index)=>Object.fromEntries(DIRECTIONS.map(view=>[
+  view,{view,e:actor[view],H:actor[view].bottom-actor[view].top,artic:REGISTERED_ART.poses[index+':'+view]},
+])));
+const TURNS=new Map(DATA.turns.changes.map(turn=>[turn.actor,{...turn,
+  frames:turn.frames.map((e,i)=>{
+    const view=turn.first+'~'+turn.last+' '+(i+1);
+    return {e,view,H:e.bottom-e.top,artic:REGISTERED_ART.poses[turn.actor+':'+view]};
+  }),
+}]));
+const nativeVerts=new Float32Array(24);
+const nativeTex=gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D,nativeTex);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+let native, bgIdx;
+function uploadNative(entries,quality) {
+  const atlas=native.render(entries,quality);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D,nativeTex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
 }
-
-function mesh(rect, atlasW, atlasH, sprite, fixed, pass) {
-  const {e,H}=sprite, [left,top,width,height,ax,ay]=rect;
-  const step=pass<0?GRID:2;
-  const cols=Math.ceil(width/step), rows=Math.ceil(height/step);
-  const count=(cols+1)*(rows+1);
-  const index=new Uint16Array(cols*rows*6);
-  const bind=new Float32Array(count*5), out=new Float32Array(count*6);
-  let k=0, j=0;
-  for(let r=0;r<=rows;r++)for(let c=0;c<=cols;c++,k++){
-    const u=Math.min(c*step,width),v=Math.min(r*step,height);
-    const x=left+u,y=top+v;
-    const hem=interpLine(fixed.hem,x);
-    const ankle=pass<0?e.bottom:e.soles[pass][1]-H*.072;
-    const shortLeg=e.name==='橘衫长裙'||e.name==='青衣高髻';
-    // The shoe translates rigidly with its sole; bending happens over the shin.
-    // Short exposed shins continue into paint behind the hem.
-    const bendTop=hem-(shortLeg?26:4);
-    const rise=sstep(bendTop,Math.max(bendTop+6,ankle),y);
-    bind.set([x-e.groundX,y-e.bottom,rise,hem,armWeight(e,x,y)],k*5);
-    out.set([0,0,(ax+u)/atlasW,(ay+v)/atlasH,1,1],k*6);
-    if(r<rows&&c<cols){
-      const a=r*(cols+1)+c,b=a+1,d=a+cols+1,f=d+1;
-      index.set([a,b,d,b,f,d],j);j+=6;
-    }
-  }
-  return {count,index,bind,out};
+function drawNative(actor) {
+  const {bounds:[x,y,w,h],uv:[u0,v0,u1,v1]}=native.sprite(actor.actor);
+  nativeVerts.set([
+    x,y,u0,v0,1,1, x+w,y,u1,v0,1,1,
+    x+w,y+h,u1,v1,1,1, x,y+h,u0,v1,1,1,
+  ]);
+  gl.bindTexture(gl.TEXTURE_2D,nativeTex);
+  batch.draw(nativeVerts,bgIdx,6);
 }
-
-function armWeight(e,x,y) {
-  if(!e.freeArm)return 0;
-  const [[sx,sy],[hx,hy],rad]=e.freeArm;
-  const dx=hx-sx,dy=hy-sy;
-  const t=clamp(((x-sx)*dx+(y-sy)*dy)/Math.max(1,dx*dx+dy*dy),0,1.25);
-  const q=Math.min(t,1);
-  const dist=Math.hypot(x-sx-dx*q,y-sy-dy*q);
-  return (1-sstep(rad*.68,rad+3,dist))*sstep(.08,.70,t)*(1-sstep(1.08,1.23,t));
-}
-
-/* ---------------- 步态 ---------------- */
-// 摆动相用三次 Hermite：起止相对速度与支撑相一致，脚在世界里离地/落地时速度为 0
-function legPhase(ph, S, lift) {
-  ph = ((ph % 1) + 1) % 1;
-  if (ph < STANCE) {
-    const s = ph / STANCE;
-    return {f: (0.5 - s) * S, lift: 0, swing: 0, stance: 1, s};
-  }
-  const s = (ph - STANCE) / (1 - STANCE);
-  const m = -S * (1 - STANCE) / STANCE;
-  const s2 = s * s, s3 = s2 * s;
-  const f = (2 * s3 - 3 * s2 + 1) * (-S / 2) + (s3 - 2 * s2 + s) * m + (-2 * s3 + 3 * s2) * (S / 2) + (s3 - s2) * m;
-  const l = lift * Math.sin(Math.PI * Math.pow(s, 0.8));
-  return {f, lift: l, swing: Math.sin(Math.PI * s), stance: 0, s};
-}
-
-
-function deform(ch,spr,pass) {
-  const {e,H}=spr, sc=ch.scale*320/H, stationary=1-ch.amp;
-  const upper=pass<0, layer=upper?spr.body:spr.parts[pass];
-  const foot=upper?null:ch.feet[pass], shoe=upper?null:e.soles[pass];
-  const bob=ch.balance.bob/sc;
-  const breathe=Math.sin(ch.time*TAU/3.4+ch.seed)*.45*stationary;
-  const weightShift=ch.balance.x/sc;
-  const headLag=-H*.0025*ch.amp*Math.cos(TAU*2*(ch.phase-.38));
-  const {dirLocal}=ch;
-  const armSide=1-e.heldSide;
-  const armLead=ch.balance.arm*ch.style.arms*(armSide===0?1:-1);
-  const roll=ch.balance.lean;
-  const lift=upper?0:foot.lift/sc;
-  const dx=upper?0:(foot.ground[0]-ch.x)/sc-(shoe[0]-e.groundX);
-  const dy=upper?0:(foot.ground[1]-ch.y)/sc-(shoe[1]-e.bottom)-lift;
-  const skirt=e.name==='橘衫长裙'||e.name==='青衣高髻'||e.name==='紫襦长辫';
-  const short=e.name==='橘衫长裙'||e.name==='青衣高髻';
-  const hemFollow=short?.67:.38;
-  const skew=skirt&&!spr.artic?ch.feet.map((f,i)=>clamp((f.ground[1]-ch.y-f.lift)/sc-e.soles[i][1]+e.bottom,-24,24)*hemFollow):[0,0];
-  const first=e.screenLeft;
-  const left=e.soles[first][0], right=e.soles[1-first][0];
-  for(let k=0;k<layer.count;k++){
-    const z=k*5, o=k*6;
-    let x=layer.bind[z],y=layer.bind[z+1];
-    const rise=layer.bind[z+2], hem=layer.bind[z+3], yInk=y+e.bottom;
-    const hemLift=mix(skew[first],skew[1-first],sstep(left-14,Math.max(left+1,right)+14,x+e.groundX));
-    if(upper){
-      const arm=layer.bind[z+4], head=1-sstep(e.top+H*.28,e.top+H*.42,yInk);
-      x+=weightShift+(y+H*.4)*roll+arm*dirLocal[0]*armLead;
-      y+=bob+ch.balance.y/sc+breathe+head*headLag+arm*dirLocal[1]*armLead*.42;
-      y+=hemLift*sstep(hem-H*.18,hem,yInk);
-    }else{
-      const knee=Math.sin(Math.PI*rise)*lift*.19;
-      x+=dx*rise+knee*dirLocal[0]+weightShift*(1-rise);
-      y+=dy*rise+(bob+hemLift)*(1-rise);
-    }
-    layer.out[o]=ch.x+x*sc;layer.out[o+1]=ch.y+y*sc;
-    layer.out[o+4]=1-.04*sstep(hem,e.bottom,yInk);
-  }
-  return layer;
-}
-
-/* Separate coat, leg and whole shoe on each anatomical chain. */
-const TUBE_ROWS=15;
-const tubeIndices=new Uint16Array(TUBE_ROWS*6);
-for(let i=0;i<TUBE_ROWS;i++){
-  const n=i*2;
-  tubeIndices.set([n,n+1,n+2,n+1,n+3,n+2],i*6);
-}
-const shoeIndices=new Uint16Array([0,1,2,0,2,3]);
-const tubeVertices=new Float32Array((TUBE_ROWS+1)*2*6);
-const shoeVertices=new Float32Array(24);
-const partBatch=new Batch();
-
-function inkVertex(vertices,i,x,y,u,v,shade,alpha){
-  vertices.set([x,y,u/ART.size[0],v/ART.size[1],shade,alpha],i*6);
-}
-
-function drawAnatomicalLeg(ch,spr,side,far){
-  const registration=spr.artic, parts=ART.parts[ch.actor];
-  const foot=ch.feet[side], angle=foot.artAngle??registration.angle;
-  const style=parts.shoe[angle];
-  const [shoeX,shoeY,shoeW,shoeH]=style.uv;
-  const [soleX,soleY,ankleX,ankleY]=style.anchor;
-  const [hipInk,hemHeight]=registration.hips[side];
-  const sc=ch.scale*320/spr.H;
-  const [x,y]=foot.ground, elevation=foot.lift;
-  // One sole retains its ink and map scale during support, including
-  // when the rest of the body switches to an adjacent facing.
-  const front=DATA.actors[ch.actor].front;
-  const wx=ch.scaleAt(y)*320/(front.bottom-front.top),wy=wx;
-  const toeDirection=Math.sin(angle*Math.PI/4);
-  const roll=(foot.rocker||0)*toeDirection;
-  const pivotShift=(foot.rockPoint==='toe'?.27:foot.rockPoint==='heel'?-.22:0)*
-    foot.pivotAmount*shoeW*toeDirection;
-  const pivotX=soleX+pivotShift;
-  const cos=Math.cos(roll), sin=Math.sin(roll);
-  const shade=far?.945:1;
-  function point(u,v) {
-    const ox=(u-pivotX)*wx,oy=(v-soleY)*wy;
-    return [x+pivotShift*wx+ox*cos-oy*sin, y-elevation+ox*sin+oy*cos];
-  }
-  const [ankleWorldX,ankleWorldY]=point(ankleX,ankleY);
-  const collar=angle===0?7.2:3.8;
-  const ankle=[ankleWorldX,ankleWorldY+collar*sc];
-  const hip=[ch.x+hipInk*sc+ch.balance.x,ch.y-(hemHeight+13)*sc+ch.balance.bob+ch.balance.y];
-  const bend=Math.hypot(ankle[0]-hip[0],ankle[1]-hip[1])*(foot.flex||0);
-  const kx=mix(hip[0],ankle[0],.51)+ch.dirLocal[0]*bend*.30;
-  const ky=mix(hip[1],ankle[1],.50)+(ch.dirLocal[1]*.21-.15)*bend;
-  const [texX,texY,texW,texH]=parts.shin;
-  for(let i=0;i<=TUBE_ROWS;i++){
-    const t=i/TUBE_ROWS, inv=1-t;
-    const px=inv*inv*hip[0]+2*inv*t*kx+t*t*ankle[0];
-    const py=inv*inv*hip[1]+2*inv*t*ky+t*t*ankle[1];
-    const tx=2*inv*(kx-hip[0])+2*t*(ankle[0]-kx);
-    const ty=2*inv*(ky-hip[1])+2*t*(ankle[1]-ky);
-    const length=Math.hypot(tx,ty)||1;
-    const nx=ty/length, ny=-tx/length;
-    const w=t*(parts.width.length-1), base=Math.min(Math.floor(w),parts.width.length-2);
-    const radius=mix(parts.width[base],parts.width[base+1],w-base)*sc*(far?.94:1);
-    const v=texY+.5+t*(texH-1);
-    inkVertex(tubeVertices,i*2,px-nx*radius,py-ny*radius,texX+.5,v,shade,1);
-    inkVertex(tubeVertices,i*2+1,px+nx*radius,py+ny*radius,texX+texW-.5,v,shade,1);
-  }
-  partBatch.draw(tubeVertices,tubeIndices,tubeIndices.length);
-  const corners=[[0,0],[shoeW,0],[shoeW,shoeH],[0,shoeH]];
-  for(let i=0;i<corners.length;i++){
-    const [u,v]=corners[i], [xx,yy]=point(u,v);
-    inkVertex(shoeVertices,i,xx,yy,shoeX+u,shoeY+v,shade,1);
-  }
-  partBatch.draw(shoeVertices,shoeIndices,shoeIndices.length);
-}
-
-/* ---------------- 角色与路线 ---------------- */
-const atlasImg = new Image(), turnImg = new Image(), lowerImg = new Image();
-const anatomyImg=new Image();
-let atlasTex, turnTex, lowerTex, anatomyTex;
-const SPRITES = DATA.actors.map(act => ({}));
-const TURNS = new Map();
-let bgVerts, bgIdx;
 
 function samplePath(pts) {
   // Catmull-Rom 平滑后按弧长重采样
@@ -20946,24 +20982,16 @@ function pathAt(path, d) {
   return {x, y, dx: pts[hi][0] - pts[lo][0], dy: pts[hi][1] - pts[lo][1]};
 }
 
-const VMAX = 44;
-const WALK_SPEED_SCALE=.46;
-const WALK_CYCLE_SCALE=.92;      // 地面速度（地图像素/秒，按地面距离计）
-const T0 = 1.06;
-/* Two independently planted contacts drive the same authored mesh in every direction. */
-function angleDelta(a, b) { return Math.atan2(Math.sin(b-a), Math.cos(b-a)); }
-function directionAt(yaw) { return Math.round(yaw / (Math.PI/4)); }
-// Step length is measured on the courtyard plane. A step lasts one footfall,
-// including the initial period in which the prior foot still takes weight.
-const WALK = [
-  {beat:.55,reach:.133,lift:.028,knee:.88,arms:16,lane:14}, // green robe
-  {beat:.54,reach:.142,lift:.025,knee:.90,arms:14,lane:13}, // embroidered skirt
-  {beat:.54,reach:.131,lift:.029,knee:1.08,arms:16,lane:14}, // blue cap
-  {beat:.565,reach:.133,lift:.027,knee:1.00,arms:14,lane:14}, // dark robe
-  {beat:.58,reach:.112,lift:.021,knee:.69,arms:13,lane:12.5}, // teal skirt
-  {beat:.57,reach:.127,lift:.024,knee:.84,arms:15,lane:13}, // long braid
-];
-const DOUBLE_SUPPORT=.17;
+/* Preserve the published routes and per-role stride lengths. */
+const WALK=TUNING.map((actor,i)=>({
+  beat:actor.cycleSec/2,reach:[.133,.142,.131,.133,.112,.127][i],
+  lift:actor.lift,knee:actor.maxKneeFlexDeg,bob:actor.bob,
+  lane:[14,13,14,14,12.5,13][i],
+}));
+const DOUBLE_SUPPORT=2*STANCE-1;
+const RAD=Math.PI/180;
+function angleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a));}
+function directionAt(yaw){return Math.round(yaw/(Math.PI/4));}
 const ease=(t)=>t*t*(3-2*t);
 const easeSwing=(t)=>t*t*t*(10+t*(-15+6*t));
 const artDirection=(yaw)=>((directionAt(yaw)%8)+8)%8;
@@ -20976,13 +21004,13 @@ function createFeet(ch){
   return [0,1].map(i=>{
     const at=contactAt(ch,ch.x,ch.y,ch.yaw,i);
     return {ground:at,from:at,to:at,lift:0,stance:true,swingKind:null,
-      rocker:0,rockPoint:'flat',pivotAmount:0,flex:0,artAngle:artDirection(ch.yaw)};
+      plant:0,rocker:0,rockPoint:'flat',flex:0,artAngle:artDirection(ch.yaw)};
   });
 }
 function travelAngle(p){return Math.atan2(p.dx,p.dy/GROUND_K);}
 function retireFoot(foot){
   foot.lift=0;foot.stance=true;foot.swingKind=null;foot.flex=0;
-  foot.rocker=0;foot.rockPoint='flat';foot.pivotAmount=0;
+  foot.rocker=0;foot.rockPoint='flat';
 }
 function bodyFraction(t,m0,m1){
   const t2=t*t,t3=t2*t;
@@ -20993,6 +21021,8 @@ class Character{
   constructor(i,route){
     this.i=i;this.actor=route.actor;this.name=DATA.actors[route.actor].front.name;
     this.style=WALK[this.actor];
+    const front=DATA.actors[this.actor].front;
+    this.frontHeight=front.bottom-front.top;
     this.segs=route.segments.map(s=>({path:samplePath(s.pts),dwell:s.dwell}));
     this.seg=0;this.dist=0;this.v=0;this.speed=0;
     this.time=0;this.seed=i*1.7;
@@ -21045,6 +21075,8 @@ class Character{
   plan(kind,side,to,t,extra={}){
     const foot=this.feet[side];
     foot.from=foot.ground;foot.to=to;
+    const travel=Math.sin(extra.yaw??this.yaw);
+    foot.bendDirection=Math.abs(travel)>.2?Math.sign(travel):side===0?-1:1;
     this.action={kind,side,to,from:foot.ground,t,age:0,...extra};
     this.state=kind;
   }
@@ -21096,31 +21128,42 @@ class Character{
     const foot=this.feet[s.side], support=this.feet[1-s.side];
     const move=clamp((p-start)/(1-start),0,1);
     retireFoot(support);
-    // Heel contact is followed by a short, visible lowering of the forefoot.
-    if(stride&&!s.first&&p<.19){
-      support.rocker=-.086*(1-ease(p/.19));support.rockPoint='heel';support.pivotAmount=1;
+    if(stride&&!s.first){
+      support.rocker=-10*RAD*(1-ease(clamp(p/.28,0,1)));
+      support.rockPoint=support.rocker<-.00001?'heel':'flat';
+      support.flex=p<.28?mix(4,9,ease(p/.28)):mix(9,3,ease((p-.28)/.72));
+    }
+    if(stride&&!s.last&&p>.76){
+      const preToe=ease((p-.76)/.24);
+      support.rocker=16*RAD*preToe;
+      support.rockPoint='toe';
+      support.flex=mix(3,10,preToe);
     }
     if(move===0){
       retireFoot(foot);
       if(stride&&!s.first){
-        foot.rocker=.142*ease(clamp(p/start,0,1));foot.rockPoint='toe';foot.pivotAmount=1;
+        foot.rocker=16*RAD;
+        foot.rockPoint='toe';
+        foot.flex=10;
       }
       return;
     }
-    const h=s.height*(stride?this.style.lift:s.kind==='turn'?.013:.016);
-    const lift=Math.sin(Math.PI*move)**1.45;
+    const peak=(.68-DOUBLE_SUPPORT)/(1-DOUBLE_SUPPORT);
+    const arc=move<peak?.5*move/peak:.5+.5*(move-peak)/(1-peak);
+    const lift=Math.sin(Math.PI*arc)**1.45;
+    const h=stride?this.style.lift:s.height*(s.kind==='turn'?.014:.017);
     const shift=easeSwing(move);
     foot.ground=s.from.map((v,i)=>mix(v,s.to[i],shift));
     foot.lift=h*lift;
-    foot.flex=lift*this.style.knee;
-    const release=stride&&!s.first?1-sstep(0,.34,move):0;
-    const landing=stride&&!s.last?sstep(.60,1,move):0;
-    foot.rocker=.142*release-.086*landing-.038*lift;
-    foot.rockPoint=release>0?'toe':landing>0?'heel':'flat';
-    foot.pivotAmount=Math.max(release,landing);
+    foot.flex=stride?mix(10,4,ease(move))*(1-lift)+this.style.knee*lift:9*lift;
+    const release=stride&&!s.first?1-sstep(0,.36,move):0;
+    const landing=stride&&!s.last?sstep(.61,1,move):0;
+    foot.rocker=RAD*(16*release-10*landing);
+    foot.rockPoint=release>.001?'toe':landing>.001?'heel':'flat';
     foot.stance=false;foot.swingKind=s.kind;
     if(move>.37)foot.artAngle=artDirection(s.yaw);
   }
+
   carryWeight(s,p,dt){
     const moving=s.kind!=='idle';
     const isWalk=s.kind==='walk';
@@ -21131,17 +21174,20 @@ class Character{
     const cross=moving?Math.sin(Math.PI*(.10+.90*p)):0;
     const sign=moving?(s.side===0?-1:1):0;
     const weight=isWalk?cross:moving?cross*.48:0;
-    const bodyHeight=320*this.scale;
+    const effect=isWalk?
+      (s.first?sstep(0,.48,p):1)*(s.last?1-sstep(.58,1,p):1):0;
+    const press=p<.27?ease(p/.27):p<.63?1-ease((p-.27)/.36):.16*ease((p-.63)/.37);
     const target={
       x:foot?clamp((foot.ground[0]-this.x)*.14,-1.28,1.28)*weight:0,
       y:foot?clamp((foot.ground[1]-this.y)*.09,-.63,.63)*weight:0,
-      bob:isWalk?bodyHeight*(.0034-.0102*Math.sin(Math.PI*p)**1.6):0,
+      bob:-this.style.bob*effect*press,
       lean:(this.dirLocal[0]*.033+sign*.008)*weight,
       arm:isWalk?sign*(2*ease(p)-1):0,
     };
     if(isWalk&&s.first)target.arm*=sstep(0,.45,p);
     if(isWalk&&s.last)target.arm*=1-sstep(.68,1,p);
     for(const key of Object.keys(this.balance))this.balance[key]+= (target[key]-this.balance[key])*mixRate;
+    this.balance.bob=isWalk?target.bob:this.balance.bob;
     this.amp+=(Number(isWalk)-this.amp)*mixRate;
     if(isWalk)this.phase=this.walkBeat+p*.5;
   }
@@ -21162,7 +21208,7 @@ class Character{
       return;
     }
     const foot=this.feet[s.side];
-    foot.ground=s.to;foot.artAngle=artDirection(s.yaw);retireFoot(foot);
+    foot.ground=s.to;foot.plant++;foot.artAngle=artDirection(s.yaw);retireFoot(foot);
     this.steppingSide=1-s.side;
     if(s.kind==='walk'){
       this.walkBeat+=.5;
@@ -21214,7 +21260,7 @@ function displayedSprite(ch) {
 
 function drawCharacter(ch,camU) {
   if(!ch.feet)ch.feet=createFeet(ch);
-  const spr=displayedSprite(ch), sc=ch.scale;
+  const sc=ch.scale;
   let o=quadShadow(SHADOW,0,ch.x+5*sc,ch.y+2*sc,39*sc,10*sc,.30);
   for(const f of ch.feet) {
     const k=.43*(1-.67*sstep(0,sc*7,f.lift));
@@ -21225,23 +21271,10 @@ function drawCharacter(ch,camU) {
   gl.bufferData(gl.ARRAY_BUFFER,SHADOW,gl.STREAM_DRAW);
   gl.drawArrays(gl.TRIANGLES,0,o/5);
   gl.useProgram(spriteProg);gl.uniform4fv(U.cam,camU);
-  gl.bindTexture(gl.TEXTURE_2D,spr.turn?turnTex:atlasTex);gl.uniform3f(U.tint,1,.975,.94);gl.uniform1f(U.alpha,1);
-  const near=spr.e.nearSide;
-  if(spr.artic){
-    gl.bindTexture(gl.TEXTURE_2D,anatomyTex);
-    drawAnatomicalLeg(ch,spr,1-near,true);
-    drawAnatomicalLeg(ch,spr,near,false);
-    gl.bindTexture(gl.TEXTURE_2D,spr.turn?turnTex:atlasTex);
-    const upper=deform(ch,spr,-1);
-    batch.draw(upper.out,upper.index,upper.index.length);
-    return;
-  }
-  for(const pass of [1-near,near,-1]){
-    gl.bindTexture(gl.TEXTURE_2D,pass<0?(spr.turn?turnTex:atlasTex):lowerTex);
-    const mesh=deform(ch,spr,pass);
-    batch.draw(mesh.out,mesh.index,mesh.index.length);
-  }
+  gl.uniform3f(U.tint,1,.975,.94);gl.uniform1f(U.alpha,1);
+  drawNative(ch);
 }
+
 function inside(x,y,polygon){
   let yes=false;
   for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
@@ -21250,9 +21283,11 @@ function inside(x,y,polygon){
   }
   return yes;
 }
+function footDepth(ch) {
+  return Math.max(...ch.feet.filter(foot=>foot.stance).map(foot=>foot.ground[1]));
+}
 function applicable(o,ch) {
   if(o.registeredDepth){
-    if(ch.actor!==2)return false;
     if(o.registeredDepth==='hangingCanopy'){
       // A suspended branch is in front throughout the actual overlap. Test
       // the figure's screen extent, not a footY depth rectangle.
@@ -21328,22 +21363,6 @@ function drawOccluder(o){
   }
 
   function init() {
-    atlasTex = texture(atlasImg);
-    turnTex = texture(turnImg);
-    lowerTex = texture(lowerImg);
-    anatomyTex = texture(anatomyImg);
-    const [aw, ah] = DATA.atlas;
-    DATA.actors.forEach((actor, i) => {
-      for (const view of DIRECTIONS) SPRITES[i][view] = buildSprite(actor[view], view, aw, ah, i);
-    });
-    for (const turn of DATA.turns.changes) {
-      const frames = turn.frames.map((info, i) => {
-        const sprite = buildSprite(info, turn.first+'~'+turn.last+' '+(i+1), ...DATA.turns.size, turn.actor);
-        sprite.turn = true;
-        return sprite;
-      });
-      TURNS.set(turn.actor, {...turn, frames});
-    }
     bgIdx = new Uint16Array([0, 1, 2, 0, 2, 3]);
     for (const prop of COUNTER_DEPTH) {
       prop.tex=texture(prop.img);
@@ -21369,11 +21388,8 @@ function drawOccluder(o){
     });
   }
 
-  await Promise.all([
-    load(atlasImg, document.getElementById('patrol-atlas').textContent.trim()),
-    load(turnImg, document.getElementById('patrol-turn-atlas').textContent.trim()),
-    load(lowerImg, document.getElementById('patrol-lower-atlas').textContent.trim()),
-    load(anatomyImg, document.getElementById('patrol-anatomy-paint').textContent.trim()),
+  [native]=await Promise.all([
+    openNativeExaminees(bytes,sceneReady,NATIVE,TUNING),
     ...OCC.map(o => load(o.img = new Image(), o.src)),
     ...COUNTER_DEPTH.map(o=>load(o.img=new Image(),o.src)),
   ]);
@@ -21423,7 +21439,9 @@ function drawOccluder(o){
         const [px, py] = camera.project([actor.x, actor.y]);
         const padding = s * DATA.heightPx * 1.4;
         return px + padding >= 0 && py + padding >= 0 && px - padding < w && py - padding < h;
-      }).sort((a,b) => a.y-b.y);
+      }).sort((a,b) => footDepth(a)-footDepth(b));
+      uploadNative(order.map(actor=>({actor,sprite:displayedSprite(actor),shoes:SHOES[actor.actor]})),
+        scale>2 ? 1 : .60);
       const cutAt = OCC.map(o => order.findLastIndex(actor => applicable(o, actor)));
       placeCounterDepth(counterPoses);
       const propCut=COUNTER_DEPTH.map(prop=>prop.visible?order.findLastIndex(actor=>hangingArtInFront(prop,actor)):-1);
@@ -21439,7 +21457,38 @@ function drawOccluder(o){
       return {x:actor.x, y:actor.y - 320 * actor.scale * .98};
     },
     inspect() {
-      return inspectActors(chars);
+      return inspectActors(chars).map((actor,i)=>({...actor,
+        action:chars[i].action.kind, step:chars[i].stepNo,
+        stepTime:chars[i].action.age, stepPeriod:chars[i].action.t,
+        depthY:footDepth(chars[i]), lift:chars[i].feet.map(foot=>foot.lift),
+        lamp:COUNTER_DEPTH.some(prop=>prop.name==='lantern1'&&prop.visible&&hangingArtInFront(prop,chars[i])),
+        feet:chars[i].feet.map(foot=>({ground:foot.ground,plant:foot.plant,stance:foot.stance,
+          rockPoint:foot.rockPoint,rocker:foot.rocker/RAD})),
+        native:native.inspect(actor.actor),
+      }));
+    },
+    sampleNative(from,until,rate) {
+      const walkers=startRoutes(), output=[];
+      const begin=Math.round(from*rate), end=Math.round(until*rate);
+      for(let k=0;k<end;k++){
+        const at=k/rate;
+        for(const actor of walkers)if(k)actor.update(1/rate);
+        if(k<begin)continue;
+        for(const actor of walkers){
+          const sprite=displayedSprite(actor);
+          native.sample(actor,sprite,SHOES[actor.actor]);
+        }
+        output.push({at,actors:inspectActors(walkers).map((v,i)=>{
+          const ch=walkers[i], step=ch.action;
+          return {...v,kind:step.kind,first:step.first,last:step.last, step:ch.stepNo,seg:ch.seg,
+            age:step.age,duration:step.t,bob:ch.balance.bob,side:step.side,
+            feet:ch.feet.map(f=>({stance:f.stance,lift:f.lift,plant:f.plant,rockPoint:f.rockPoint,
+              ground:f.ground,rocker:f.rocker/RAD})),
+            native:native.inspect(ch.actor),
+          };
+        })});
+      }
+      return output;
     },
     trace(seconds) {
       const walkers=startRoutes(), samples=[];
@@ -21997,22 +22046,10 @@ function paint(time,stamp,clean=false,effectOverride) {
     minX:x*ratio,minY:y*ratio,maxX:(x+sceneWidth*fit*scale)*ratio,maxY:(y+sceneHeight*fit*scale)*ratio
   },board.bounds);
   if(patrolLayer){
-    try {patrolVisible=patrolLayer.draw(cam,time,{width:cw,height:ch},clean,counterPoses);}
-    catch (error) {
-      console.warn('巡游图层已恢复为原场景',error);
-      patrolVisible=false;
-      patrolLayer=null;
-    }
-    patrolCanvas.hidden=!patrolVisible;
-    if(patrolVisible){
-      savedPositions=nativePatrol.map(part=>part.x);
-      for(const part of nativePatrol)part.x=-4096;
-      // The base plate permanently contains the desk. Its native foreground
-      // copy is solely for the displaced native cast. WebGL clips its own cast
-      // against the same desk silhouette and the current jar/stick ink.
-      if(nativeCounter)nativeCounter.x=-4096;
-      board.advance(0);
-    }
+    savedPositions=nativePatrol.map(part=>part.x);
+    for(const part of nativePatrol)part.x=-4096;
+    if(nativeCounter)nativeCounter.x=-4096;
+    board.advance(0);
   }
   const sourceStickX=counterProps.stick.x;
   if(signedStick) { counterProps.stick.x=-4096; board.advance(0); }
@@ -22035,6 +22072,15 @@ function paint(time,stamp,clean=false,effectOverride) {
   river.draw(cw,ch,x*ratio,y*ratio,fit*scale*ratio,!clean&&!effectOverride?.dry,
     !stage.hasAttribute('data-closeup'));
   rt.resolveAnimationFrame();
+  if(patrolLayer){
+    try {patrolVisible=patrolLayer.draw(cam,time,{width:cw,height:ch},clean,counterPoses);}
+    catch(error){
+      console.warn('巡游图层已恢复为原场景',error);
+      patrolVisible=false;
+    }
+    if(!patrolVisible)patrolLayer=null;
+    patrolCanvas.hidden=!patrolVisible;
+  }
   for (const mark of markers) {
     const [mx,my]=cam.project(markerPoints[mark.dataset.spot]), half=mark.offsetWidth/2;
     const edge=Math.min(w/2,half+22);
@@ -22057,12 +22103,13 @@ function paint(time,stamp,clean=false,effectOverride) {
 async function start() {
   gardenBoot.wait(18000);
   try {
-    const overlay = makeSpringPatrol(patrolCanvas).catch(error=>{
+    const sceneReady=loadScene();
+    const overlay = makeSpringPatrol(patrolCanvas,sceneReady).catch(error=>{
       console.warn('巡游图层未载入，使用原场景',error);
       return null;
     });
     const riverReady=river.warm().catch(error=>console.warn('河面折射暂不可用',error));
-    await Promise.all([loadScene(),preloadFortuneArt()]);
+    await Promise.all([sceneReady,preloadFortuneArt()]);
     gardenBoot.progress(.94);
     void warmFortuneFold();
     const [approvedPatrol]=await Promise.all([overlay,riverReady]);
@@ -22075,6 +22122,8 @@ async function start() {
       window.springQA={
         camera:cam,markerPoints,hitBoxes,timings,
         patrol:()=>patrolVisible?patrolLayer.inspect():null,
+        samplePatrol:(from,until,rate)=>JSON.stringify(patrolLayer.sampleNative(from,until,rate)),
+        recordFrom(time,zoom,center){clock=time;cam.place(zoom,center);playing=true;},
         state:()=>({time:now,...activity.state()}),
         native:()=>({player,board,instances}),
         river:()=>river.inspect(),
