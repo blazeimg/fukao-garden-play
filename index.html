@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#e9decb">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="a6b569e934cb"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="e0180dd73c3b"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -15897,7 +15897,7 @@ var decodeFont = function (bytes) { return __awaiter(void 0, void 0, void 0, fun
 });
 //# sourceMappingURL=rive.js.map</script>
 <script id="wasm" type="application/octet-stream" data-url="spring-assets/f0118ff66c72/rive-runtime-a9a24a9f8bf277bf.wasm" data-bytes="2383243"></script>
-<script id="courtyard-rive" type="application/octet-stream" data-url="spring-assets/9e1c96ecaa78/courtyard-be4c42b246f9e584.riv" data-bytes="9624821"></script>
+<script id="courtyard-rive" type="application/octet-stream" data-url="spring-assets/e0180dd73c3b/courtyard-ec16f6eabbd814bc.riv" data-bytes="9304270"></script>
 <script id="scene-timing" type="application/json">{
   "fps": 24,
   "actorFps": 100,
@@ -15910,10 +15910,10 @@ var decodeFont = function (bytes) { return __awaiter(void 0, void 0, void 0, fun
     "Koi two swim": 25.916666666666668,
     "Koi three swim": 17.791666666666668,
     "Koi four swim": 21.291666666666668,
-    "Koi one tail": 1.0833333333333333,
-    "Koi two tail": 1.0416666666666667,
-    "Koi three tail": 1,
-    "Koi four tail": 0.9583333333333334,
+    "Koi one tail": 1.5166666666666666,
+    "Koi two tail": 1.4666666666666666,
+    "Koi three tail": 1.6833333333333333,
+    "Koi four tail": 1.5833333333333333,
     "Player shake and fall": 1.625,
     "Player woodfish strike": 2.6166666666666667,
     "Player wish ribbon": 1.25,
@@ -18356,9 +18356,16 @@ var decodeFont = function (bytes) { return __awaiter(void 0, void 0, void 0, fun
         0
       ]
     ]
+  },
+  "koiNative": {
+    "baseVersion": "a6b569e934cb",
+    "bonesPerFish": 8,
+    "mesh": [
+      22,
+      9
+    ]
   }
-}
-</script>
+}</script>
 <script>function springCamera(stage) {
   const width=863,height=1823;
   let scale=1, center, transition=null, viewport;
@@ -22090,7 +22097,98 @@ function drawOccluder(o){
   };
 }
 </script>
-<script>function springRiver(stage, canvas, camera, timing, reduced) {
+<script id="koi-rig" type="application/json">{"bones":[{"index":0,"name":"Head","u":0.1,"ampDeg":2.2,"phaseRad":0.0,"curveWeight":0.9},{"index":1,"name":"Shoulder","u":0.25,"ampDeg":5.5,"phaseRad":0.48,"curveWeight":0.85},{"index":2,"name":"MidBody","u":0.4,"ampDeg":10.5,"phaseRad":1.02,"curveWeight":0.82},{"index":3,"name":"RearBody","u":0.55,"ampDeg":17.0,"phaseRad":1.62,"curveWeight":0.8},{"index":4,"name":"Peduncle","u":0.69,"ampDeg":24.5,"phaseRad":2.28,"curveWeight":0.85},{"index":5,"name":"TailBase","u":0.8,"ampDeg":31.0,"phaseRad":3.05,"curveWeight":0.92},{"index":6,"name":"TailMid","u":0.9,"ampDeg":37.0,"phaseRad":3.9,"curveWeight":0.98},{"index":7,"name":"TailTip","u":0.98,"ampDeg":42.0,"phaseRad":4.82,"curveWeight":1.05}],"fish":[{"name":"红白蝴蝶长尾鲤","xMin":-37,"xMax":35,"yMin":-14,"yMax":13,"basePeriodSec":1.52,"glideCycleSec":6.2,"seed":0.0,"tailGain":1.08,"pivots":[27.8,17,6.199999999999999,-4.600000000000001,-14.679999999999993,-22.6,-29.799999999999997,-35.56]},{"name":"三色短尾锦鲤","xMin":-31,"xMax":30,"yMin":-12,"yMax":11,"basePeriodSec":1.46,"glideCycleSec":5.8,"seed":1.6,"tailGain":0.96,"pivots":[23.9,14.75,5.599999999999998,-3.5500000000000043,-12.089999999999996,-18.800000000000004,-24.9,-29.78]},{"name":"朱砂长纱大蝴蝶鲤","xMin":-39,"xMax":38,"yMin":-17,"yMax":16,"basePeriodSec":1.68,"glideCycleSec":7.1,"seed":3.1,"tailGain":1.15,"pivots":[30.3,18.75,7.199999999999999,-4.350000000000001,-15.129999999999995,-23.6,-31.299999999999997,-37.459999999999994]},{"name":"红黑花纹锦鲤","xMin":-35,"xMax":34,"yMin":-12,"yMax":11,"basePeriodSec":1.58,"glideCycleSec":6.5,"seed":4.7,"tailGain":1.02,"pivots":[27.1,16.75,6.399999999999999,-3.950000000000003,-13.61,-21.200000000000003,-28.1,-33.620000000000005]}],"routes":[{"positions":[[666,1108],[701,1087],[733,1085],[755,1096],[768,1110],[748,1131],[714,1135],[683,1129],[656,1118]],"phase":0.37},{"positions":[[751,1108],[728,1100],[692,1100],[654,1108],[607,1125],[554,1153],[509,1191],[467,1239],[427,1280],[388,1324],[343,1355],[290,1389],[268,1410],[305,1404],[358,1374],[408,1333],[452,1291],[495,1241],[544,1190],[588,1158],[632,1135],[678,1120],[715,1124],[745,1123],[758,1117]],"phase":0.77},{"positions":[[271,1403],[237,1419],[209,1440],[184,1466],[155,1484],[118,1498],[102,1517],[129,1531],[163,1514],[186,1483],[218,1458],[242,1430]],"phase":0.18},{"positions":[[131,1542],[97,1552],[76,1574],[78,1596],[102,1601],[127,1606],[151,1596],[157,1587],[147,1559]],"phase":0.43}]}</script>
+<script>
+/* Time and touch come from the courtyard frame. Rive evaluates these bone
+   transforms and deforms the textured mesh inside the original river clip. */
+const springKoi = (() => {
+  const {bones, fish, routes} = JSON.parse(document.getElementById('koi-rig').textContent);
+  const tau = 2*Math.PI;
+  const rad = Math.PI/180;
+  const clamp = (x,min,max)=>Math.max(min,Math.min(max,x));
+  const unit = x=>x-Math.floor(x);
+  const wrap = a=>a-Math.round(a/tau)*tau;
+  const smooth = t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+
+  function course(points) {
+    const samples=[];
+    const p=i=>points[(i+points.length)%points.length];
+    for(let i=0;i<points.length;i++){
+      const [a,b,c,d]=[-1,0,1,2].map(j=>p(i+j));
+      for(let j=0;j<32;j++){
+        const t=j/32,s=t*t,w=s*t;
+        samples.push(b.map((z,k)=>.5*(2*z+(-a[k]+c[k])*t+
+          (2*a[k]-5*z+4*c[k]-d[k])*s+(-a[k]+3*z-3*c[k]+d[k])*w)));
+      }
+    }
+    samples.push(samples[0]);
+    let length=0;
+    const distances=samples.map(([x,y],i)=>i?length+=Math.hypot(x-samples[i-1][0],y-samples[i-1][1]):0);
+    function sample(t) {
+      const d=unit(t)*length;
+      let lo=0,hi=distances.length-1;
+      while(hi-lo>1){
+        const mid=(lo+hi)>>1;
+        if(distances[mid]>d)hi=mid;else lo=mid;
+      }
+      const fraction=(d-distances[lo])/(distances[hi]-distances[lo]||1);
+      const a=samples[lo],b=samples[hi];
+      return [a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction];
+    }
+    return (t,d=.002)=>{
+      const a=sample(t-d),b=sample(t+d);
+      return Math.atan2(b[1]-a[1],b[0]-a[0]);
+    };
+  }
+
+  const tangents=routes.map(r=>course(r.positions));
+  const weights=bones.map(b=>b.curveWeight);
+  const amplitudes=bones.map(b=>b.ampDeg*rad);
+  function burstGain(p,start=1) {
+    const attack=.22/1.35;
+    return p<attack?start+(1.35-start)*smooth(p/attack):
+      1+.35*(1-smooth((p-attack)/(1-attack)));
+  }
+  function bind(board,index) {
+    const prefix='Koi '+index+' ';
+    const chain=bones.map(({name},i)=>i?board.bone(prefix+name):board.rootBone(prefix+name));
+    const shadow=board.node(prefix+'submerged shadow');
+    if(!shadow||chain.some(b=>!b))throw new Error('锦鲤骨骼未载入 '+index);
+    return {chain,shadow};
+  }
+  function pose(index,time,strokeTime,routeFraction,length,scale,turn,gain) {
+    const f=fish[index];
+    const phase=routeFraction+routes[index].phase;
+    const glide=.56+.44*(.5+.5*Math.sin(tau*time/f.glideCycleSec+f.seed));
+    const beat=tau*strokeTime/f.basePeriodSec+f.seed;
+    const face=tangents[index];
+    function tangentDelta(offset) {
+      // Unwrap in smaller steps so near-hairpin turns cannot switch sides at ±π.
+      let change=0,last=face(phase);
+      for(let j=1;j<=3;j++){
+        const next=face(phase+offset*j/3);
+        change+=wrap(next-last);
+        last=next;
+      }
+      return clamp(change,-.45,.45);
+    }
+    const steering=f.pivots.map((x,i)=>{
+      const offset=x*scale/length;
+      const forward=tangentDelta(offset), reverse=tangentDelta(-offset);
+      return (forward+(reverse-forward)*turn)*weights[i];
+    });
+    const angles=steering.map((a,i)=>a+
+      f.tailGain*glide*gain*amplitudes[i]*Math.sin(beat-bones[i].phaseRad));
+    return {angles,steering,glide,gain,beat};
+  }
+  function apply({chain,shadow},angles) {
+    for(let i=0;i<chain.length;i++)chain[i].rotation=i?angles[i]-angles[i-1]:Math.PI+angles[0];
+    shadow.y=8+angles[3]*2;
+  }
+  return {bind,pose,apply,burstGain};
+})();
+
+function springRiver(stage, canvas, camera, timing, reduced) {
   const layout = JSON.parse(document.getElementById('river-layout').textContent);
   const layer = document.getElementById('river-surface');
   const tracks = layout.fish.map(spec => ({spec, distance:0, tailOffset:0, turn:0, pose:null}));
@@ -22102,15 +22200,19 @@ function drawOccluder(o){
   const motion = (now, start) => Math.max(0, Math.min(1, (now - start) / rushMs));
   const easing = p => 1 - (1-p)**exponent;
   let stamp = 0, observed = 0, rings = [], render;
-  let enabled = false;
+  let enabled = false, renderStamp = null;
 
   function connect(board) {
-    for (const track of tracks) track.node = board.node(track.spec.name);
+    for (const [index,track] of tracks.entries()) {
+      track.node=board.node(track.spec.name);
+      track.rig=springKoi.bind(board,index);
+    }
   }
 
   function clips(time, now, frame) {
     stamp = now;
     observed = time;
+    renderStamp = null;
     for (const [i, track] of tracks.entries()) {
       const burst = track.burst;
       const p = burst ? motion(now, burst.start) : 1;
@@ -22122,20 +22224,25 @@ function drawOccluder(o){
         track.tailOffset += burst.tail;
         track.burst = null;
       }
-      const travel = timing.timelineNames.travel[i], tail = timing.timelineNames.tail[i];
-      const duration = timing.lengths[travel], tailPeriod = timing.lengths[tail];
-      frame(travel, (elapsed % duration + duration) % duration, true);
+      const travel = timing.timelineNames.travel[i];
+      const duration = timing.lengths[travel];
+      const routeFraction=elapsed/duration-Math.floor(elapsed/duration);
+      frame(travel, routeFraction*duration, true);
       // The tail has its own clock. The extra stroke density falls as the burst settles.
       const tailTime = time + track.tailOffset + (burst && p<1 ? burst.tail*easing(p) : 0);
-      frame(tail, (tailTime % tailPeriod + tailPeriod) % tailPeriod, true);
       const node = track.node;
       if (!node) continue;
       const reverse = burst?.extra < 0 && speed + burst.extra * exponent * (1-p)**(exponent-1) / (rushMs/1000) < 0;
       const dt = Math.max(0, Math.min(1, (now - (track.stamp ?? now)) / 95));
       track.stamp = now;
       track.turn += ((reverse ? 1 : 0) - track.turn) * dt;
-      if (Math.abs(track.turn) > .001) node.rotation += Math.PI * track.turn;
-      track.pose = [node.x, node.y, node.rotation];
+      const rotation=node.rotation;
+      if (Math.abs(track.turn) > .001) node.rotation=rotation+Math.PI*track.turn;
+      const gain=burst?springKoi.burstGain(p,burst.gainStart):1;
+      track.stroke=springKoi.pose(i,time,tailTime,routeFraction,track.spec.length,node.scaleX,track.turn,gain);
+      springKoi.apply(track.rig,track.stroke.angles);
+      track.pose=[node.x,node.y,node.rotation];
+      track.swimSpeed=speed+(burst?burst.extra*exponent*(1-p)**(exponent-1)/(rushMs/1000):0);
     }
   }
 
@@ -22187,7 +22294,8 @@ function drawOccluder(o){
       const seconds = rushMs / 1000;
       const peak = speed + exponent * (direction * length / seconds - speed);
       const startSpeed = direction * Math.max(1.45*speed,Math.min(2.35*speed,Math.abs(peak)));
-      track.burst = {start:now,extra:(startSpeed-speed)*seconds/exponent,tail:.28};
+      const gainStart=current?springKoi.burstGain(motion(now,current.start),current.gainStart):1;
+      track.burst = {start:now,extra:(startSpeed-speed)*seconds/exponent,tail:.28,gainStart};
       rings.push({at:now,point});
       if (rings.length > 4) rings.shift();
     } else {
@@ -22214,7 +22322,7 @@ function drawOccluder(o){
     layer.hidden = !visible || reduced || !render;
     if (layer.hidden) return;
     rings = rings.filter(ring=>stamp-ring.at < rippleMs);
-    render(pixelWidth,pixelHeight,x,y,scale,observed,rings,stamp,rippleMs);
+    if(render(pixelWidth,pixelHeight,x,y,scale,observed,rings,stamp,rippleMs))renderStamp=stamp;
   }
 
   for (const [i, button] of controls.entries()) button.addEventListener('click',()=>disturb(i));
@@ -22228,10 +22336,11 @@ function drawOccluder(o){
       render = makeRiverSurface(layer,canvas,mask,size);
     },
     inspect:()=>({
-      enabled, rings:rings.length, refraction:!layer.hidden,
+      enabled, rings:rings.length, refraction:!layer.hidden,stamp,renderStamp,time:observed,
       fish:tracks.map((t,i)=>({name:t.spec.name,pose:t.pose,screen:t.pose&&camera.project(t.pose),
         visible:t.visible,taps:t.taps||0,burst:t.burst||null,distance:t.distance,
-        tailPeriod:timing.lengths[timing.timelineNames.tail[i]]}))
+        tailPeriod:timing.lengths[timing.timelineNames.tail[i]],scale:t.node?.scaleX,
+        speed:t.swimSpeed,stroke:t.stroke,relative:t.rig?.chain.map(b=>b.rotation)}))
     }),
   };
 }
@@ -22320,18 +22429,11 @@ function makeRiverSurface(layer,source,mask,size) {
     .map(key=>[key,gl.getUniformLocation(program,key)]));
   gl.uniform2f(locations.scene,...size);
   const taps=new Float32Array(12);
-  let lastStamp=-Infinity, lastTime, lastCamera;
   return (w,h,x,y,scale,time,rings,stamp,rippleMs)=>{
     if (gl.isContextLost()) {
       layer.style.visibility='hidden';
       return;
     }
-    const sameCamera=lastCamera && lastCamera[0]===w && lastCamera[1]===h &&
-      lastCamera[2]===x && lastCamera[3]===y && lastCamera[4]===scale;
-    if (sameCamera && !rings.length && stamp-lastStamp<27 && time>=lastTime && time-lastTime<.045) return;
-    lastCamera=[w,h,x,y,scale];
-    lastStamp=stamp;
-    lastTime=time;
     // Rive has flushed the source for this frame. Upload it before the browser presents it.
     if (layer.width!==w || layer.height!==h) {
       layer.width=w;
@@ -22350,6 +22452,7 @@ function makeRiverSurface(layer,source,mask,size) {
     gl.clearColor(0,0,0,0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    return true;
   };
 }
 </script>
