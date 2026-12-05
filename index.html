@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="7ef25b29a859"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="5668b567ba58"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -1991,6 +1991,25 @@ dialog::backdrop {
   overflow: hidden;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #FAF2E2, #E7D6B9);
+}
+.pendant-art .pendant-avatar[data-inner-ring] {
+  --av-edge: 0px;
+  inset: auto;
+  left: calc(var(--av-left) - var(--av-edge));
+  top: calc(var(--av-top) - var(--av-edge));
+  width: calc(var(--av-size) + 2 * var(--av-edge));
+  height: calc(var(--av-size) + 2 * var(--av-edge));
+}
+
+/* The small grid downsamples the ring and avatar separately. Overlap the rim
+   by at most 0.65 CSS px, without moving the measured center. */
+#ownedPendants .pendant-avatar[data-inner-ring] {
+  --av-edge: min(0.65px, 1%);
+}
+
+/* The aperture on frame 14 has a thinner rim. */
+#ownedPendants [data-pendant-id="14"] .pendant-avatar[data-inner-ring] {
+  --av-edge: min(0.4px, 0.7%);
 }
 .pendant-avatar::before,
 .pendant-avatar::after {
@@ -20412,12 +20431,31 @@ window.addEventListener('pagehide',stopWishBell);
     $('posterDialog').close();
   }
 
+  const pendantAvatarCalibration = {"0":{"leftPct":21.748,"node":"49:7532","sizePct":58.807,"topPct":19.398},"1":{"leftPct":23.531,"node":"49:7534","sizePct":52.307,"topPct":24.004},"2":{"leftPct":26.102,"node":"49:7536","sizePct":47.26,"topPct":27.837},"3":{"leftPct":22.291,"node":"49:7538","sizePct":55.197,"topPct":22.039},"4":{"leftPct":21.32,"node":"49:7540","sizePct":58.716,"topPct":20.484},"5":{"leftPct":28.247,"node":"49:7542","sizePct":43.063,"topPct":27.159},"6":{"leftPct":23.935,"node":"49:7544","sizePct":53.392,"topPct":25.67},"7":{"leftPct":22.57,"node":"49:7546","sizePct":54.861,"topPct":22.159},"8":{"leftPct":24.055,"node":"49:7548","sizePct":51.575,"topPct":24.102},"9":{"leftPct":22.662,"node":"49:7550","sizePct":54.267,"topPct":18.229},"10":{"leftPct":25.902,"node":"49:7552","sizePct":47.249,"topPct":21.376},"11":{"leftPct":24.215,"node":"49:7554","sizePct":51.57,"topPct":20.745},"12":{"leftPct":23.941,"node":"49:7556","sizePct":51.802,"topPct":24.257},"13":{"leftPct":21.121,"node":"49:7558","sizePct":58.294,"topPct":22.004},"14":{"leftPct":22.357,"node":"49:7560","sizePct":54.656,"topPct":24.36},"15":{"leftPct":22.531,"node":"49:7562","sizePct":54.495,"topPct":22.421},"16":{"leftPct":21.056,"node":"49:7564","sizePct":56.941,"topPct":19.542},"17":{"leftPct":21.793,"node":"49:7566","sizePct":57.266,"topPct":18.638},"18":{"leftPct":25.342,"node":"49:7568","sizePct":49.315,"topPct":21.825},"19":{"leftPct":22.917,"node":"49:7570","sizePct":53.219,"topPct":25.709},"20":{"leftPct":22.678,"node":"49:7572","sizePct":54.233,"topPct":22.521},"21":{"leftPct":22.921,"node":"49:7574","sizePct":50.782,"topPct":23.347},"22":{"leftPct":23.515,"node":"49:7576","sizePct":52.151,"topPct":24.019},"23":{"leftPct":25.759,"node":"49:7578","sizePct":49.019,"topPct":23.172},"24":{"leftPct":25.869,"node":"49:7580","sizePct":43.435,"topPct":27.021},"25":{"leftPct":22.716,"node":"49:7582","sizePct":54.442,"topPct":22.054},"26":{"leftPct":20.238,"node":"49:7584","sizePct":58.389,"topPct":19.749},"27":{"leftPct":22.668,"node":"49:7586","sizePct":54.349,"topPct":22.352},"28":{"leftPct":22.809,"node":"49:7588","sizePct":54.066,"topPct":22.494},"29":{"leftPct":21.388,"node":"49:7590","sizePct":55.867,"topPct":20.647}};
+
+  function setPendantAvatarGeometry(avatar, pendant) {
+    const geometry = Object.hasOwn(pendantAvatarCalibration, pendant.id)
+      ? pendantAvatarCalibration[pendant.id]
+      : undefined;
+    const usesOriginal = Boolean(geometry && pendant.art?.node === geometry.node);
+    avatar.toggleAttribute('data-inner-ring', usesOriginal);
+    for (const [property, field] of [
+      ['--av-left', 'leftPct'],
+      ['--av-top', 'topPct'],
+      ['--av-size', 'sizePct'],
+    ]) {
+      if (usesOriginal) avatar.style.setProperty(property, `${geometry[field]}%`);
+      else avatar.style.removeProperty(property);
+    }
+  }
+
   function pendantArt(p) {
     const frame=document.createElement('div');
     frame.className='pendant-art';
     frame.setAttribute('aria-hidden','true');
     const avatar=document.createElement('span');
     avatar.className='pendant-avatar';
+    setPendantAvatarGeometry(avatar, p);
     frame.append(avatar);
     if(p.art) {
       const art=document.createElement('img');
