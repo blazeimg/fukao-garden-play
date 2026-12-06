@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#e9decb">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="f64d8d8a93b9"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="e71ac7f9f815"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -19793,7 +19793,7 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       strikeGain.connect(audio.destination);
       audio.addEventListener('statechange', () => {
         if (audio.state === 'running') audioHasRun = true;
-        else silenceEffects();
+        else if (audioHasRun) silenceEffects();
       });
       return true;
     } catch {
@@ -19865,7 +19865,7 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     const buffer = effectBuffers.get(cue);
     // A missed decode belongs to the current frame. Readiness never replays it.
     if (!buffer || !state.soundOn || document.hidden || !effectsPageActive) return false;
-    const cold = !audioHasRun && audio.state === 'suspended' &&
+    const cold = !audioHasRun && (audio.state === 'suspended' || audio.state === 'interrupted') &&
       unlock && navigator.userActivation?.isActive;
     if (!isCurrent() || (!cold && audio.state !== 'running')) return false;
     clearEffect(cue, true);
