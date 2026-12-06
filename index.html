@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#e9decb">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="5ee7d9ad8b4b"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="74d3ae418171"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -19496,13 +19496,95 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     sample.onended=()=>{sample.disconnect();volume.disconnect();};
     audioPulses++;
   }
-  function strike() {
+  const woodfishHaptics=(()=>{
+    const slow=[24,34,10], steady=[16], brisk=[10], rapid=[6], accent=[14];
+    const celebration=[14,48,16,54,32];
+    const celebrationLength=celebration.reduce((total,ms)=>total+ms,0);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const vibrate=typeof navigator.vibrate==='function'?navigator.vibrate.bind(navigator):null;
+    const appleTouch=navigator.maxTouchPoints>0&&(
+      /iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'
+    );
+    const nativeSwitch=!vibrate&&appleTouch&&'switch' in HTMLInputElement.prototype;
+    let switchLabel;
+    let previousHit=null, interval=null, fastIntervals=0, rapidHits=0;
+    let lastPulse=-Infinity, celebrationUntil=-Infinity;
+
+    function toggleSwitch() {
+      if(!switchLabel){
+        // Inert keeps label activation from moving focus to the offscreen control.
+        const host=document.createElement('div');
+        host.inert=true;
+        host.setAttribute('aria-hidden','true');
+        host.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+        const input=document.createElement('input');
+        input.type='checkbox';
+        input.setAttribute('switch','');
+        input.tabIndex=-1;
+        input.id='woodfishHapticSwitch';
+        switchLabel=document.createElement('label');
+        switchLabel.htmlFor=input.id;
+        host.append(input,switchLabel);
+        document.body.append(host);
+      }
+      switchLabel.click();
+    }
+
+    function stop() {
+      if(vibrate&&lastPulse!==-Infinity){
+        try { vibrate(0); } catch {}
+      }
+      previousHit=interval=null;
+      fastIntervals=rapidHits=0;
+      lastPulse=celebrationUntil=-Infinity;
+    }
+    reduced.addEventListener('change',stop);
+
+    function hit(now,unlocked) {
+      if(reduced.matches||document.hidden||(!vibrate&&!nativeSwitch))return;
+      const elapsed=previousHit===null?Infinity:now-previousHit;
+      previousHit=now;
+      if(elapsed>1800){
+        interval=null;
+        fastIntervals=rapidHits=0;
+      }else{
+        interval=interval===null?elapsed:.55*elapsed+.45*interval;
+        fastIntervals=interval<165?fastIntervals+1:0;
+      }
+      const tier=interval===null||interval>=620?1:interval>=300?2:fastIntervals>=4?4:3;
+      rapidHits=tier===4?rapidHits+1:0;
+      if(!unlocked){
+        if(now<celebrationUntil)return;
+        const gap=tier===4?52:tier===3?(vibrate?60:70):0;
+        if(now-lastPulse<gap)return;
+        if(nativeSwitch&&tier===4&&rapidHits%2===0)return;
+      }
+      lastPulse=now;
+      try {
+        if(vibrate){
+          if(unlocked){
+            celebrationUntil=now+celebrationLength;
+            vibrate(celebration);
+          }else{
+            const pattern=tier===4?(rapidHits%4===0?accent:rapid):[slow,steady,brisk][tier-1];
+            vibrate(pattern);
+          }
+        }else{
+          toggleSwitch();
+        }
+      } catch {}
+    }
+
+    return {hit,stop};
+  })();
+
+  function strike(event) {
     if (active!=='fish') return;
     const stamp=performance.now();
     const quick=lastStrikeTime!==null&&stamp-lastStrikeTime<220;
     if(state.soundOn)audioReady();
     woodfish.queue(stamp,quick);
-    hitFish(stamp,quick);
+    hitFish(stamp,quick,event.isTrusted);
   }
   function floatBlessing() {
     const layer=$('fishFeedback');
@@ -19537,16 +19619,17 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       {transform:'translate(-50%, -48px) scale(1)',opacity:0}
     ],{duration:narrow?624:720,easing:'ease-out'}).finished.then(()=>node.remove(),()=>node.remove());
   }
-  function hitFish(stamp,quick) {
+  function hitFish(stamp,quick,trusted) {
     const unlocked=milestones();
     state.counts.fish++;
     feedback.fish++;
     lastStrikeTime=stamp;
     updateProgress();
     sound(quick);
-    try { navigator.vibrate?.(12); } catch {}
+    const reached=milestones();
+    if(trusted)woodfishHaptics.hit(stamp,reached>unlocked);
     floatBlessing();
-    if(milestones()>unlocked)toast('达成 '+milestones()*10+'万 节点，解锁 '+DRAWS_PER_STAGE+' 次挂件抽取');
+    if(reached>unlocked)toast('达成 '+reached*10+'万 节点，解锁 '+DRAWS_PER_STAGE+' 次挂件抽取');
     persist();
   }
   const soundButtons=[...stage.querySelectorAll('[data-nav-sound]')];
@@ -20592,7 +20675,7 @@ window.addEventListener('pagehide',stopWishBell);
     $('sheet').hidden=true;
     $('tapFish').hidden=true;
     if(previous==='fish'){
-      fishPointers.clear();
+      stopFishHaptics();
       woodfish.reset();
       lastStrikeTime=null;
     }
@@ -21035,6 +21118,14 @@ window.addEventListener('pagehide',stopWishBell);
   });
   const fishTarget=$('tapFish');
   const fishPointers=new Map();
+  function stopFishHaptics() {
+    fishPointers.clear();
+    woodfishHaptics.stop();
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopFishHaptics();
+  });
+  window.addEventListener('pagehide',stopFishHaptics);
   fishTarget.addEventListener('pointerdown',event=>{
     if(active==='fish'&&event.button===0)fishPointers.set(event.pointerId,[event.clientX,event.clientY]);
   });
@@ -21051,11 +21142,11 @@ window.addEventListener('pagehide',stopWishBell);
   fishTarget.addEventListener('pointerup',event=>{
     const accepted=isFishTap(event);
     forgetFishPointer(event);
-    if(accepted&&fishTarget.contains(document.elementFromPoint(event.clientX,event.clientY)))strike();
+    if(accepted&&fishTarget.contains(document.elementFromPoint(event.clientX,event.clientY)))strike(event);
   });
   fishTarget.onclick=event=>{
     // Keyboard and assistive technology do not pass through pointerup.
-    if(event.detail===0&&!event.pointerType)strike();
+    if(event.detail===0&&!event.pointerType)strike(event);
   };
   for(const button of soundButtons)button.onclick=()=>changeSound(!state.soundOn);
   $('hallBack').onclick=resetFromHall;
