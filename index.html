@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#e9decb">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="a6ca7297de86"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="e9936dd6b327"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -3774,7 +3774,7 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
   top:var(--impact-y);
   border-radius:50%;
   background:radial-gradient(ellipse,#FFF3C800 33%,#E8B24A6d 60%,#E8B24A00 75%);
-  transform:translate(-50%,-50%) rotate(16deg);
+  transform:translate(-50%,-50%) rotate(-4deg);
   opacity:0;
 }
 #woodfishCombo[data-tier="2"] .combo-aura { opacity:.16 }
@@ -3873,8 +3873,8 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
 #woodfishCombo .combo-timer { width:62%; height:4.5px; margin:3px auto 0; border-radius:999px; background:rgba(82,42,18,0.28); border:0.75px solid rgba(240,204,132,0.55); box-shadow:inset 0 1px 2px rgba(48,22,8,0.35), 0 1px 4px rgba(255,238,188,0.45); overflow:hidden; }
 #woodfishCombo .combo-timer i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, #D98B2B 0%, #F7CE68 58%, #FFF4C9 96%, #FFFFFF 100%); box-shadow:0 0 6px rgba(255,226,138,0.85); transform-origin:left; }
 #woodfishCombo[data-tier='4'] .combo-timer i { background:linear-gradient(90deg, #E35D30 0%, #F6B84C 45%, #FFF2B8 90%, #FFFFFF 100%); box-shadow:0 0 8px rgba(255,212,110,0.95); }
-.combo-ring { width:var(--ring-width); height:calc(var(--ring-width) * 0.44); border:1.6px solid rgba(244,202,102,0.9); box-shadow:0 0 8px rgba(255,224,136,0.58), inset 0 0 6px rgba(255,243,200,0.5); border-radius:50%; will-change:transform,opacity; }
-.combo-ring[data-outer] { border:1.2px solid rgba(255,244,208,0.88); box-shadow:0 0 10px rgba(255,226,144,0.45); }
+.combo-ring { width:var(--ring-width); height:calc(var(--ring-width) * 0.48); border:1.7px solid rgba(246,208,112,0.92); box-shadow:0 0 9px rgba(255,224,136,0.62), inset 0 0 7px rgba(255,244,204,0.52); border-radius:50%; will-change:transform,opacity; }
+.combo-ring[data-outer] { border:1.25px solid rgba(255,244,208,0.88); box-shadow:0 0 11px rgba(255,226,144,0.48); }
 .combo-ring[data-rapid] { border-color:#FFF2BF; box-shadow:0 0 10px rgba(255,214,102,0.8), inset 0 0 6px rgba(255,246,204,0.62); }
 #woodfishCombo .combo-particle:not([hidden]) { will-change:transform,opacity; }
 .combo-contact { width:30px; height:30px; border-radius:50%; background:radial-gradient(circle, rgba(255,253,240,0.98) 0%, rgba(255,232,158,0.78) 38%, rgba(242,184,76,0.22) 70%, rgba(242,184,76,0) 100%); box-shadow:0 0 14px rgba(255,228,144,0.72); }
@@ -20270,21 +20270,21 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       root.append(...slots.map(slot=>slot.node));
       return slots;
     }
-    const particles = pool('combo-particle',26), rings = pool('combo-ring',10);
+    const particles = pool('combo-particle',30), rings = pool('combo-ring',10);
     const clamp = (value, min, max) => Math.max(min,Math.min(value,max));
 
     function measure() {
-      const {w} = camera.bounds();
+      const {w,h} = camera.bounds();
       const bounds = stage.getBoundingClientRect();
       const navBottom = $('nearNavigation').getBoundingClientRect().bottom - bounds.top;
       const panelTop = $('sheet').getBoundingClientRect().top - bounds.top;
       const [fx,fy] = camera.project([657,1305]);
       const badgeTop = clamp(fy-181,navBottom+11,Math.max(navBottom+11,panelTop-205));
       const milestoneTop = badgeTop+84;
-      const ringOrigin=camera.project([632,1408]), auraOrigin=camera.project([628,1425]);
-      const particleOrigin=camera.project([636,1388]);
-      return {x:fx,y:fy,w,navBottom,badgeTop,milestoneTop,ringOrigin,auraOrigin,particleOrigin,
-        blessingTop:Math.min(panelTop-42,Math.max(milestoneTop+95,fy+24)),panelTop};
+      const ringOrigin=camera.project([627,1382]), auraOrigin=camera.project([655,1421]);
+      const particleOrigin=camera.project([646,1386]);
+      return {x:fx,y:fy,w,h,navBottom,badgeTop,milestoneTop,ringOrigin,auraOrigin,particleOrigin,
+        blessingTop:Math.min(panelTop-32,Math.max(milestoneTop+56,fy-29)),panelTop};
     }
 
     let positioned;
@@ -20308,12 +20308,10 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       let open=slots.find(slot=>!slot.motion);
       if(!open){
         for(const slot of slots){
-          if(!festive && slot.festive) continue;
           if(!open || (open.festive&&!slot.festive) ||
               (open.festive===slot.festive&&slot.index<open.index))open=slot;
         }
       }
-      if(!open)return;
       erase(open);
       open.index=++nextEffect;
       open.festive=festive;
@@ -20331,83 +20329,121 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       const slot=reuse(rings,false);
       const rapid=speedTier>=3;
       Object.assign(slot.node.style,{left:x+'px',top:y+'px'});
-      slot.node.style.setProperty('--ring-width',(tier===1?96:124)+'px');
+      slot.node.style.setProperty('--ring-width',(tier===1?94:116)+'px');
       slot.node.toggleAttribute('data-outer',outer);
       slot.node.toggleAttribute('data-rapid',rapid);
-      const peak=rapid?.86:outer?.52:.68;
+      const peak=rapid ? .88 : outer ? .54 : .72;
       const keyframes=[
-        [0,2,.56,0],[.12,-1,.84,peak],[.55,-7,outer?1.44:1.28,peak*.58],[1,-14,outer?1.86:1.58,0]
-      ].map(([offset,y,scale,opacity])=>({offset,opacity,
-        transform:`translate(-50%, -50%) translateY(${y}px) rotate(16deg) scale(${scale})`}));
-      animate(slot,keyframes,{duration:outer?580:480,delay:outer?68:0,
+        [0,0,0,.46,0],[.14,-1.5,-2,.78,peak],[.56,-4.5,-7,outer?1.40:1.22,peak*.56],[1,-8,-12,outer?1.80:1.52,0]
+      ].map(([offset,x,y,scale,opacity])=>({offset,opacity,
+        transform:`translate(-50%, -50%) translate(${x}px, ${y}px) rotate(-18deg) scale(${scale})`}));
+      animate(slot,keyframes,{duration:outer?560:460,delay:outer?64:0,
         easing:'cubic-bezier(0.16, 0.84, 0.34, 1)',fill:'backwards'});
     }
 
-    const particleSpec = {"petal_and_blossom":{"duration":[820,1080],"distance":[28,88],"apex":[48,96],"fall":[24,42]},"sparkle":{"duration":[580,780],"distance":[18,68],"apex":[54,102],"fall":[0,0]},"cloud":{"duration":[860,1100],"distance":[34,82],"apex":[46,84],"fall":[0,0]},"bell":{"duration":[780,980],"distance":[26,72],"apex":[50,88],"fall":[18,18]},"koi":{"duration":[840,1060],"distance":[36,86],"apex":[58,98],"fall":[28,28]},"offsets":[0.0,0.14,0.3,0.48,0.66,0.84,1.0],"counts":{"tier2":[2,3],"tier3":[3,5],"tier4":[4,6],"festive_milestone":[12,14]}};
+    const particleSpec = {"shapes":{"petal":{"scale":[0.64,1.35],"diameter":19,"duration":[920,1420],"fall":[36,72],"rotation":[-180,180],"spin":[160,420]},"blossom":{"scale":[0.64,1.35],"diameter":22,"duration":[920,1420],"fall":[36,72],"rotation":[-180,180],"spin":[160,420]},"sparkle":{"scale":[0.64,1.35],"diameter":21,"duration":[660,940],"fall":[0,12],"rotation":[-45,45],"spin":[90,220]},"cloud":{"scale":[0.74,1.26],"diameter":25,"duration":[1020,1420],"fall":[0,14],"rotation":[-14,14],"spin":[18,38]},"bell":{"scale":[0.8,1.24],"diameter":24,"duration":[860,1180],"fall":[24,46],"rotation":[-26,26],"spin":null},"koi":{"scale":[0.8,1.24],"diameter":26,"duration":[920,1260],"fall":[34,62],"rotation":null,"spin":null}},"offsets":[0,0.14,0.3,0.48,0.66,0.84,1],"reach":[{"dx":[35,75],"apex":[55,95]},{"dx":[80,138],"apex":[88,150]},{"dx":[125,174],"apex":[110,178]}],"counts":{"tier2":[3,4],"tier3":[4,6],"tier4":[5,7],"festive_milestone":[14,16]}};
     const between = (lo,hi) => lo+(hi-lo)*Math.random();
-    const apexCurve = (t,apex,fall) => {
-      const rise=Math.sqrt(apex), drop=Math.sqrt(fall);
-      return (t*(rise+drop)-rise)**2-apex;
-    };
+    const radians = Math.PI/180;
+    const pieceScale = [.40,1.06,1,.99,.95,.90,.82];
+    const bellSwing = [0,34,-24,14,-6,3,0];
+    const particleAlpha = [0,1,1,.94,.76,.47,0];
 
-    function particleFlight(shape, direction, x, width, delay) {
-      const flower=shape==='petal'||shape==='blossom';
-      const ranges=particleSpec[flower?'petal_and_blossom':shape];
-      const distance=between(...ranges.distance);
-      const apex=between(...ranges.apex);
-      const fall=between(...ranges.fall);
-      const turn=direction*between(32,68);
-      const wind=between(4,12);
-      const scale=[.25,1.08,1.04,1,.99,.94,.86];
-      const pulse=[.20,1.16,.78,1.04,.65,.36,0];
-      const swing=[0,-18,13,-7,3,-1,0];
-      const keyframes=particleSpec.offsets.map((offset,i)=>{
-        const spread=1-(1-offset)**(flower?2.2:1.45);
-        const windShift=flower?wind*Math.sin(2.1*Math.PI*offset):0;
-        const dx=clamp(direction*distance*spread+windShift,14-x,width-14-x);
-        const dy=fall?apexCurve(offset,apex,fall):-apex*(1-(1-offset)**1.55);
-        let angle, stretch=1, size=scale[i];
-        if(flower) {
-          angle=turn*Math.sin(Math.PI*offset*.76);
-          stretch=1-.24*Math.sin(Math.PI*offset);
-        } else if(shape==='sparkle') {
-          angle=direction*16*offset;
-          size=pulse[i];
-        } else if(shape==='cloud') {
-          angle=direction*8*Math.sin(Math.PI*offset*1.6);
-        } else if(shape==='bell') {
-          angle=direction*swing[i];
-        } else {
-          angle=direction*(-26+40*offset);
-        }
-        const alpha=i===0||i===6?0:Math.min(1,(1-offset)/.35);
-        const opacity=shape==='sparkle'?alpha*[0,1,.69,.97,.63,.44,0][i]:alpha;
-        return {offset,opacity,
-          transform:`translate(-50%, -50%) translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${angle.toFixed(2)}deg) scale(${(size*stretch).toFixed(3)}, ${size})`};
-      });
-      return {keyframes,timing:{duration:between(...ranges.duration),delay,easing:'linear',fill:'backwards'}};
+    function shuffle(items) {
+      for(let i=items.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [items[i],items[j]]=[items[j],items[i]];
+      }
+      return items;
     }
 
-    function scatter(x,y,w,tier,festive) {
-      const counts=particleSpec.counts;
-      const [lo,hi]=festive?counts.festive_milestone:counts['tier'+tier];
+    function particleFlight(shape,angle,reach,boost,x,y,w,h,delay) {
+      const spec=particleSpec.shapes[shape];
+      const flower=shape==='petal'||shape==='blossom';
+      const size=between(...spec.scale);
+      const startRotation=spec.rotation?between(...spec.rotation):0;
+      const spin=(Math.random()<.5?-1:1)*(spec.spin?between(...spec.spin):1);
+      const wind=flower?between(10,28):shape==='cloud'?between(6,13):0;
+      const cycles=flower?between(1.4,2.6):.85;
+      const phase=between(0,2*Math.PI);
+      const flashPhase=shape==='sparkle'?between(-.038,.038):0;
+      const distance=boost*between(...reach.dx)*Math.sin(angle*radians);
+      const direction=distance<0?-1:1;
+      const apex=boost*between(...reach.apex), fall=between(...spec.fall);
+      const riseRoot=Math.sqrt(apex), dropRoot=Math.sqrt(fall);
+      const exponent=shape==='koi'?1.55:2.05;
+
+      // The half-diagonal bounds all rotations, mirror states and panel sizes.
+      // Every interpolated translation stays within this same inner rectangle.
+      const extent=16.02+spec.diameter*Math.SQRT1_2*size*(shape==='sparkle'?1.22:1.06);
+      const samples=particleSpec.offsets.map(t=>{
+        const sway=wind*(Math.sin(phase+2*Math.PI*cycles*t)-Math.sin(phase)*(1-t));
+        const dx=distance*(1-(1-t)**exponent)+sway;
+        const dy=(t*(riseRoot+dropRoot)-riseRoot)**2-apex;
+        return [clamp(dx,extent-x,w-extent-x),clamp(dy,extent-y,h-extent-y)];
+      });
+
+      const keyframes=particleSpec.offsets.map((offset,i)=>{
+        const [dx,dy]=samples[i];
+        let rotation=startRotation+spin*offset;
+        let scale=size*pieceScale[i], stretch=1, opacity=particleAlpha[i];
+        switch(shape) {
+          case 'petal':
+          case 'blossom':
+            stretch=1-.48*Math.sin(Math.PI*offset*cycles+phase)**2;
+            break;
+          case 'sparkle': {
+            const first=Math.exp(-((offset-.16-flashPhase)**2)/.009);
+            const second=Math.exp(-((offset-.49-flashPhase)**2)/.011);
+            const pulse=Math.min(1,first+.88*second);
+            scale=size*(.49+.73*pulse);
+            opacity*=.45+.55*pulse;
+            break;
+          }
+          case 'cloud':
+            rotation=startRotation+spin*Math.sin(Math.PI*offset*1.35);
+            break;
+          case 'bell':
+            rotation=startRotation*(1-offset)+spin*bellSwing[i];
+            break;
+          case 'koi': {
+            const before=samples[Math.max(0,i-1)], after=samples[Math.min(6,i+1)];
+            const tangent=Math.atan2(after[1]-before[1],Math.abs(after[0]-before[0]))/radians;
+            // The source image points up-left at about -110°. Reflect in its
+            // local axes first and reverse the rotation sign for leftward leaps.
+            rotation=direction*(tangent+110);
+            stretch=direction;
+            break;
+          }
+        }
+        return {offset,opacity,
+          transform:`translate(-50%, -50%) translate(${dx.toFixed(3)}px, ${dy.toFixed(3)}px) rotate(${rotation.toFixed(3)}deg) scale(${(scale*stretch).toFixed(4)}, ${scale.toFixed(4)})`};
+      });
+      return {keyframes,timing:{duration:between(...spec.duration),delay,easing:'linear',fill:'backwards'}};
+    }
+
+    function scatter(x,y,w,h,tier,festive) {
+      const [lo,hi]=festive?particleSpec.counts.festive_milestone:particleSpec.counts['tier'+tier];
       const amount=lo+Math.floor(Math.random()*(hi-lo+1));
-      const stagger=[0];
-      for(let i=1;i<amount;i++) stagger.push(stagger[i-1]+between(14,24));
-      const fitDelay=Math.min(1,85/stagger.at(-1));
+      const angles=shuffle(Array.from({length:amount},(_,i)=>{
+        const center=-78+(i+.5)*156/amount;
+        return between(Math.max(-78,center-14),Math.min(78,center+14));
+      }));
+      const distancePhase=Math.random();
+      const distances=shuffle(Array.from({length:amount},(_,i)=>{
+        const percentile=(i+distancePhase)/amount;
+        return particleSpec.reach[percentile<.25?0:percentile<.70?1:2];
+      }));
+      const variants=shapes[tier-1];
       for(let i=0;i<amount;i++){
         const slot=reuse(particles,festive);
-        if(!slot)break;
-        const variants=shapes[tier-1];
         const shape=festive&&i<festiveShapes.length?festiveShapes[i]:
           !festive&&tier>=3&&i===0?'sparkle':variants[Math.floor(Math.random()*variants.length)];
-        const direction=i<(amount-1)/2?-1:1;
-        const left=x+between(-18,18), top=y+between(-8,8);
+        const left=x+between(-42,42), top=y+between(-14,14);
         slot.node.style.left=left+'px';
         slot.node.style.top=top+'px';
         slot.node.dataset.shape=shape;
         slot.node.toggleAttribute('data-festive',festive);
-        const flight=particleFlight(shape,direction,left,w,stagger[i]*fitDelay);
+        const flight=particleFlight(shape,angles[i],distances[i],festive?1.15:1,left,top,w,h,between(0,110));
         animate(slot,flight.keyframes,flight.timing);
       }
     }
@@ -20478,7 +20514,7 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
         meterMotion=meter.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],
                                   {duration:keepAlive,fill:'forwards'});
       }
-      const {ringOrigin,particleOrigin,w}=geometry;
+      const {ringOrigin,particleOrigin,w,h}=geometry;
       wave(...ringOrigin,false,tier,speedTier);
       if(tier>1)wave(...ringOrigin,true,tier,speedTier);
       if(word){
@@ -20488,12 +20524,10 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
         awardMotion=milestone.animate([{opacity:.72},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],
                                       {duration:1150});
         awardMotion.onfinish=()=>{milestone.hidden=true;};
-        scatter(...particleOrigin,w,tier,true);
-      }else if(tier>1){
-        scatter(...particleOrigin,w,tier,false);
       }
+      if(tier>1)scatter(...particleOrigin,w,h,tier,Boolean(word)||count%10===0);
       const blessing=tier>=3&&count%3===0?special[Math.floor(count/3)%special.length]:null;
-      return {tier,word,geometry,blessing,milestoneVisible:!milestone.hidden};
+      return {tier,word,geometry,blessing};
     }
     return {hit,clear,impact,measure,special};
   })();
@@ -20508,8 +20542,8 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     woodfish.queue(stamp,quick,readingMotion.matches?1:speed.pace.tier);
     hitFish(stamp,event.isTrusted,speed);
   }
-  const blessingZones = [{"id":"left-high","xRatio":-0.66,"xJitter":10,"yOffset":-46,"yJitter":8,"rotRangeDeg":[-5.2,-1.6],"scaleRange":[0.88,0.96],"driftXRange":[-9,-4],"riseYRange":[36,46]},{"id":"right-high","xRatio":0.66,"xJitter":10,"yOffset":-48,"yJitter":8,"rotRangeDeg":[1.6,5.2],"scaleRange":[0.88,0.96],"driftXRange":[4,9],"riseYRange":[38,48]},{"id":"left-mid","xRatio":-0.74,"xJitter":10,"yOffset":-18,"yJitter":8,"rotRangeDeg":[-5.0,-1.5],"scaleRange":[0.94,1.03],"driftXRange":[-8,-3],"riseYRange":[34,44]},{"id":"right-mid","xRatio":0.74,"xJitter":10,"yOffset":-16,"yJitter":8,"rotRangeDeg":[1.5,5.0],"scaleRange":[0.94,1.03],"driftXRange":[3,8],"riseYRange":[34,44]},{"id":"center-left","xRatio":-0.24,"xJitter":10,"yOffset":-4,"yJitter":7,"rotRangeDeg":[-3.4,1.2],"scaleRange":[1.01,1.08],"driftXRange":[-5,-1],"riseYRange":[32,42]},{"id":"center-right","xRatio":0.24,"xJitter":10,"yOffset":-26,"yJitter":7,"rotRangeDeg":[-1.2,3.4],"scaleRange":[1.0,1.07],"driftXRange":[1,5],"riseYRange":[32,42]}];
-  const blessingRecent = [], blessingZoneUses = new Map();
+  const blessingZones = [{"id":"left-high","xRatio":-0.78,"xJitter":15,"yOffset":-46,"yJitter":9,"rotRangeDeg":[-6.5,-2.0],"scaleRange":[0.85,0.96],"driftXRange":[-16,-8],"riseYRange":[40,52]},{"id":"right-mid","xRatio":0.72,"xJitter":15,"yOffset":-14,"yJitter":9,"rotRangeDeg":[2.0,6.0],"scaleRange":[0.92,1.04],"driftXRange":[8,15],"riseYRange":[38,50]},{"id":"left-low","xRatio":-0.32,"xJitter":14,"yOffset":8,"yJitter":7,"rotRangeDeg":[-4.2,1.2],"scaleRange":[1.02,1.12],"driftXRange":[-9,-2],"riseYRange":[36,46]},{"id":"right-high","xRatio":0.8,"xJitter":15,"yOffset":-50,"yJitter":9,"rotRangeDeg":[2.5,6.8],"scaleRange":[0.84,0.95],"driftXRange":[9,17],"riseYRange":[42,54]},{"id":"right-low","xRatio":0.28,"xJitter":14,"yOffset":-4,"yJitter":8,"rotRangeDeg":[-1.2,4.2],"scaleRange":[1.0,1.1],"driftXRange":[2,9],"riseYRange":[36,46]},{"id":"left-mid","xRatio":-0.7,"xJitter":15,"yOffset":-18,"yJitter":9,"rotRangeDeg":[-6.0,-1.8],"scaleRange":[0.92,1.04],"driftXRange":[-15,-8],"riseYRange":[38,50]}];
+  const blessingRecent = [];
   const blessingMotions = new WeakMap();
   const blessingMeasurements = new Map();
   document.fonts?.addEventListener('loadingdone',()=>blessingMeasurements.clear());
@@ -20536,7 +20570,6 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
 
   function clearBlessings() {
     blessingRecent.length = 0;
-    blessingZoneUses.clear();
     $('fishBlessings').replaceChildren();
   }
 
@@ -20630,36 +20663,8 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     const geometry=combo.geometry, {w,navBottom}=geometry;
     const layer=$('fishBlessings'), narrow=w<330;
     const activeWords=[...layer.children];
-    const now=document.timeline.currentTime??performance.now();
-    const recent=blessingZones.filter(zone=>!blessingRecent.includes(zone.id));
-    const {milestoneTop,badgeTop}=geometry;
-    const center=w/2,spread=Math.min(w*.23,86,Math.max(54,w*.34-46));
-    const halfBadge=narrow?103:114;
-    const milestoneFont=Math.max(18,Math.min(24,w*.052));
-    const halfMilestone=milestoneFont*2.5+5;
-    const tallPlaque=Math.max(160,Math.min(182,w*.46))*372/912;
-    const badgeBottom=badgeTop+Math.max(68,tallPlaque*1.06);
-    const awardBox=blessingBox(center-halfMilestone,milestoneTop-5,
-      center+halfMilestone,milestoneTop+milestoneFont*1.2+9,now);
-    const hazards=[
-      blessingBox(center-halfBadge,badgeTop-10,center+halfBadge,badgeBottom,now),
-      blessingBox(center-61,badgeTop+tallPlaque,center+61,badgeTop+tallPlaque+9,now)
-    ];
-    if(combo.milestoneVisible)hazards.push(awardBox);
-    if(combo.word) {
-      // An award can appear during an older word's flight. Retire only the
-      // trajectories that would now cross its live label.
-      for(const word of activeWords) {
-        if(blessingCollision(blessingMotions.get(word),awardBox)) {
-          word.getAnimations().forEach(animation=>animation.cancel());
-          word.remove();
-        }
-      }
-    }
-    const margin=Math.max(36,w*.11)+1;
-    const availableWords=activeWords.filter(node=>node.isConnected);
-    if (availableWords.length>=(narrow?4:5)) return;
-    const textOnStage=new Set(availableWords.map(node=>node.textContent));
+    if (activeWords.length>=(narrow?4:5)) return;
+    const textOnStage=new Set(activeWords.map(node=>node.textContent));
     const choices=BLESSING_WORDS.filter(word=>!textOnStage.has(word));
     const word=combo.blessing&&!textOnStage.has(combo.blessing)?combo.blessing:
       choices[Math.floor(Math.random()*choices.length)];
@@ -20670,26 +20675,45 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     node.textContent=word;
     const [width,height]=sizes.get(word);
     if (!width||!height) return;
-    const live=availableWords.map(node=>blessingMotions.get(node));
+    const now=document.timeline.currentTime??performance.now();
+    const live=activeWords.map(node=>blessingMotions.get(node)).filter(Boolean);
+    const recent=blessingZones.filter(zone=>!blessingRecent.includes(zone.id));
+    const {milestoneTop,badgeTop}=geometry;
+    const center=w/2,spread=Math.min(w*.36,136,Math.max(68,center-54));
+    const halfBadge=narrow?103:114;
+    const milestoneFont=Math.max(18,Math.min(24,w*.052));
+    const halfMilestone=milestoneFont*2.5+5;
+    const tallPlaque=Math.max(160,Math.min(182,w*.46))*372/912;
+    const badgeBottom=badgeTop+Math.max(68,tallPlaque*1.06);
+    const hazards=[
+      blessingBox(center-halfBadge,badgeTop-10,center+halfBadge,badgeBottom,now),
+      blessingBox(center-halfMilestone,milestoneTop-5,center+halfMilestone,milestoneTop+milestoneFont*1.2+9,now)
+    ];
+    hazards.push(blessingBox(center-61,badgeTop+tallPlaque,center+61,badgeTop+tallPlaque+9,now));
     const maxBottom=Math.min(geometry.panelTop-6,Math.max(geometry.y+23,geometry.blessingTop+55));
     const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
     const order=recent.map(zone=>({zone,order:Math.random()})).sort((a,b)=>a.order-b.order).map(item=>item.zone);
-    let winner,score=-Infinity,fewest=Infinity;
+    let winner,score=-Infinity;
     for(let i=0;i<10;i++){
       const zone=order[i%order.length];
       const anchorX=center+zone.xRatio*spread+blessingValue([-zone.xJitter,zone.xJitter]);
       const anchorY=geometry.blessingTop+zone.yOffset+blessingValue([-zone.yJitter,zone.yJitter]);
       let move=blessingArc(zone,anchorX,anchorY,width,height,now);
-      const minX=margin+move.halfWidth-move.left;
-      const maxX=w-margin-move.halfWidth-move.right;
-      if(minX>maxX)continue;
+      const minX=Math.max(54,move.halfWidth-move.left+3);
+      const maxX=Math.min(w-54,w-move.halfWidth-move.right-3);
       let x=clamp(anchorX,minX,maxX);
       const ceiling=navBottom+3+move.rise+move.halfHeight-height/2;
       const floor=maxBottom-6-move.halfHeight-height/2;
-      let minY=Math.max(ceiling,badgeTop+56);
+      const middle=Math.abs(x-center)<58;
+      let minY=Math.max(ceiling,middle?milestoneTop+44:badgeTop+56);
       const maxY=Math.min(floor,geometry.blessingTop+10);
       if(minY>maxY)continue;
       move=moveBlessing(move,x,clamp(anchorY,minY,maxY));
+      if(!middle&&hazards.some(guard=>blessingCollision(move,guard))){
+        const outward=x<center?minX:maxX;
+        const shifted=moveBlessing(move,outward,move.y);
+        if(!blessingCollision(shifted,hazards[1])){move=shifted;x=outward;}
+      }
       for(const hazard of hazards){
         if(blessingCollision(move,hazard)){
           minY=Math.max(minY,hazard.frames[0].y+hazard.halfHeight+move.rise+move.halfHeight-height/2+1);
@@ -20702,13 +20726,9 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
         const point=blessingPoint(word,now);
         return Math.hypot((move.x-point.x)/96,(move.y+height/2-point.y)/36);
       }));
-      const uses=blessingZoneUses.get(zone.id)??0;
-      if(!winner||uses<fewest||(uses===fewest&&spacing>score)){
-        winner=move;score=spacing;fewest=uses;
-      }
+      if(!winner||spacing>score){winner=move;score=spacing;}
     }
     if (!winner) return;
-    blessingZoneUses.set(winner.zone.id,fewest+1);
     blessingRecent.unshift(winner.zone.id);
     blessingRecent.length=Math.min(2,blessingRecent.length);
     node.dataset.zone=winner.zone.id;
