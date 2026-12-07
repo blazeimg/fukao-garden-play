@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#e9decb">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="603843f91fca"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="8edf21917dc3"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -3260,6 +3260,154 @@ button.garden-nav-button,
   margin-top:10px;
 }
 </style>
+<style id="slip-paper-style">
+.stage #slipReading {
+  --slip-window-scale: .54;
+  --slip-crease-height: 48px;
+  --slip-padding: clamp(21px, 6.45vw, 28px);
+  --slip-serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  container-type: inline-size;
+}
+.stage #slipReading[data-paper-missing] { background: linear-gradient(145deg,#F6E7CA,#EFE0BE); }
+.slip-paper-ornaments { position: absolute; inset: 0; pointer-events: none; }
+.slip-paper-garden {
+  position: absolute;
+  inset: 12px 13px auto auto;
+  width: calc(100% * var(--slip-window-scale));
+  clip-path: polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%);
+}
+.stage #readingContent {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--slip-padding) max(95px, calc(var(--paper-width) * .37));
+}
+#readingContent > .reading-lead {
+  box-sizing: border-box;
+  min-height: calc(var(--paper-width) * var(--slip-window-scale) * 476 / 640 + 17px);
+  margin-left: -6px;
+  padding-top: 37px;
+}
+#readingContent #readingSerial {
+  display: block;
+  color: #5B3B24;
+  text-align: left;
+  font: 600 clamp(10.6px,3.35vw,13px)/1.4 var(--slip-serif);
+  letter-spacing: 0;
+  width: max-content;
+}
+#slipReading #readingTitle {
+  width: max-content;
+  margin: 11px 0 0;
+  color: #9A3420;
+  text-align: left;
+  font: 700 min(clamp(23px,7.25vw,33px),calc((46cqw - var(--slip-padding) - 10px) / 4.08))/1.16 var(--slip-serif);
+  letter-spacing: .02em;
+}
+#slipReading .reading-poem {
+  margin: 1px 0 16px;
+  border: 0;
+  text-align: left;
+}
+#slipReading .reading-poem p {
+  margin: 0;
+  color: #433021;
+  line-height: 1.65;
+}
+#slipReading .slip-paper-crease {
+  display: block;
+  width: calc(100% + var(--slip-padding) * 2);
+  height: var(--slip-crease-height);
+  margin-block: 6px 8px;
+  margin-inline: calc(0px - var(--slip-padding));
+}
+#slipReading .reading-block { margin: 0; padding: 6px 0 20px; border: 0; }
+.stage #slipReading .reading-block h4 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 162px;
+  min-height: 0;
+  height: 40px;
+  margin: 0 0 11px;
+  padding: 0 18px 0 37px;
+  background: none;
+  color: #FCF6E8;
+  font: 600 16px/1.15 var(--slip-serif);
+  text-shadow: 0 1px 2px rgba(42,20,8,.35);
+  isolation: isolate;
+}
+.stage #slipReading .reading-block[data-kind=kit] h4 { width: 192px; height: 40px; padding-inline: 44px 21px; }
+.stage #slipReading .reading-block h4 .reading-plaque-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.stage #slipReading .reading-plaque-title {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  height: 16px;
+  width: auto;
+  translate: -50%;
+  filter: drop-shadow(0 1px 1px #2a14085a);
+}
+#shakeSlip, .progress-draw { position: relative; }
+#stage .progress-draw-label, #shakeSlip .round-button-label {
+  position: absolute;
+  display: block;
+  top: 49.24%;
+  left: 48.99%;
+  width: auto;
+  height: auto;
+  max-width: none;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+#stage .progress-draw-label .round-button-label { display: block; width: auto; height: auto; max-width: none; }
+#slipReading .reading-block h5 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 3px;
+  color: #4A5834;
+  font: 600 clamp(14px,4.1vw,16px)/1.4 var(--slip-serif);
+}
+#slipReading .reading-block[data-kind=caution] h5 { color: #9A3A24; }
+#slipReading .reading-block[data-kind=kit] h5 { color: #8E561C; }
+#slipReading .reading-block h5 img { flex: none; width: 21px; height: 21px; }
+#slipReading .reading-block[data-kind=kit] h5 img { width: 23px; height: 23px; }
+#slipReading .reading-block p {
+  margin: 0 0 10px;
+  color: #463527;
+  font-size: clamp(13.5px,3.75vw,15px);
+  line-height: 1.66;
+}
+#slipReading .reading-block p:last-child { margin-bottom: 0; }
+#slipReading .reading-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+  color: #5B3B24;
+  font-size: clamp(11.5px,3.25vw,13px);
+  white-space: nowrap;
+}
+
+#posterDialog .poster-panel { grid-template-rows: auto minmax(0,1fr) auto; overflow: hidden; }
+#posterDialog .poster-scroll {
+  overflow: auto;
+  max-height: calc(100dvh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#posterDialog #posterImage { width: 100%; height: auto; max-height: none; }
+#posterDialog #posterImage:not([hidden]) { display: block; }
+#posterStatus { margin: 10px 0; color: #684734; text-align: center; font-size: 14px; }
+</style>
 <style id="action-plaques-style">:root{--lacquer-red:url("spring-assets/f0118ff66c72/art-ce1fec83348f1fd4.png");--lacquer-gold:url("spring-assets/f0118ff66c72/art-c32d8672907b6c90.png");}
 button.lacquer-action {
   position:relative;
@@ -4103,7 +4251,7 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
     </div>
     <div id="drawPanel" hidden>
       <div class="action-row" id="shakeAction">
-        <button class="action" id="shakeSlip" type="button">摇签</button>
+        <button class="action" id="shakeSlip" type="button" aria-label="摇签"><img class="round-button-label" alt="" draggable="false"></button>
       </div>
       <article id="slipCard" aria-labelledby="slipTitle" hidden>
         <div class="draw-ornament" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -4120,14 +4268,15 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
       </article>
       <article id="slipReading" hidden data-paper-missing>
         <div id="readingContent">
-        <div class="slip-meta">
-          <span id="readingSerial" class="fold-reading-serial"></span><span>2026.12.19 赴考签</span>
+          <div class="reading-lead">
+            <span id="readingSerial" class="fold-reading-serial"></span>
+            <h3 id="readingTitle"></h3>
+          </div>
+          <div id="readingPoem" class="reading-poem"></div>
+          <div id="readingSections"></div>
+          <div class="slip-meta reading-footer"><span>2026.12.19</span><span id="readingFooter"></span></div>
         </div>
-        <h3 id="readingTitle"></h3>
-        <div id="readingPoem" class="reading-poem"></div>
-        <div id="readingSections"></div>
-        <div class="slip-meta"><span>2026.12.19</span><span id="readingFooter"></span></div>
-        </div>
+        <div class="slip-paper-ornaments" id="slipOrnaments" aria-hidden="true"></div>
         <canvas id="readingPaper" aria-hidden="true" data-texture="spring-assets/fefcbedc48c0/paper-physical-front-v2-4a79e1a48a81136e.webp"></canvas>
       </article>
     </div>
@@ -4167,7 +4316,10 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
   <dialog id="posterDialog" aria-labelledby="posterHeading">
     <section class="poster-panel">
       <h2 id="posterHeading">签图预览</h2>
-      <img id="posterImage" alt="2026.12.19 专属赴考签">
+      <div class="poster-scroll" id="posterScroll">
+        <img id="posterImage" alt="2026.12.19 专属赴考签" hidden>
+        <p id="posterStatus" role="status" hidden>签图加载失败</p>
+      </div>
       <div class="action-row">
         <button class="lacquer-action" data-action-skin="red" id="posterSave" type="button">存入相册</button>
       </div>
@@ -19768,6 +19920,93 @@ const gardenCopyLayout=(()=>{
   return {protectedText,posterLines};
 })();
 
+const slipArt=(()=>{
+  const paths={"garden":"spring-assets/abda58dd1d07/slip-header-garden-32617259c1ca37e8.webp","crease":"spring-assets/abda58dd1d07/slip-paper-crease-9680a5d96bf5ced3.webp","jade":"spring-assets/abda58dd1d07/plaque-omen-jade-52a0480c9ab10ae3.webp","cinnabar":"spring-assets/abda58dd1d07/plaque-caution-cinnabar-f1b31c5f7e6c32bd.webp","kit":"spring-assets/abda58dd1d07/plaque-kit-amber-1bbf3632d33246cd.webp","wear":"spring-assets/abda58dd1d07/icon-kit-wear-7a975bb0ea1f27eb.webp","food":"spring-assets/abda58dd1d07/icon-kit-food-774d1fad7d872a4b.webp","act":"spring-assets/abda58dd1d07/icon-kit-act-0e5afdba4c24260c.webp","item":"spring-assets/abda58dd1d07/icon-kit-item-e2f95c7ada6f1ad8.webp","mind":"spring-assets/abda58dd1d07/icon-kit-mind-f63da178a4f97cf6.webp","omen":"spring-assets/abda58dd1d07/icon-omen-bamboo-a31c0002dccc5a72.webp","caution":"spring-assets/abda58dd1d07/icon-caution-blossom-cd190912cd9baad2.webp","bamboo":"spring-assets/abda58dd1d07/slip-footer-bamboo-4ec6024bac0203b8.webp","blossom":"spring-assets/abda58dd1d07/slip-footer-blossom-bf3a2f37f1b3d702.webp","corner":"spring-assets/abda58dd1d07/slip-frame-corner-392e0c80c02f3759.svg","knot":"spring-assets/abda58dd1d07/slip-bottom-knot-86ddb1903e1ca877.svg","omenLabel":"spring-assets/abda58dd1d07/fortune-wordmark-title-omen-aa509de6bb90ef5c.svg","cautionLabel":"spring-assets/abda58dd1d07/fortune-wordmark-title-caution-b7786e86d1c3e7f7.svg","kitLabel":"spring-assets/abda58dd1d07/fortune-wordmark-title-kit-803d1bb91983cc26.svg","pendantLabel":"spring-assets/abda58dd1d07/fortune-wordmark-pendant-629cb8cf664d47a4.svg","shakeLabel":"spring-assets/abda58dd1d07/fortune-wordmark-shake-bb5b7dccbe9a7758.svg","shakingLabel":"spring-assets/abda58dd1d07/fortune-wordmark-shaking-2beb25d214d3f33e.svg","fold":"spring-assets/abda58dd1d07/slip-paper-fold-v4-63da32f7059cbf84.png"};
+  const images=Object.create(null);
+  const pending=Object.create(null);
+  const attempts=Object.create(null);
+
+  function load(key) {
+    if(images[key])return Promise.resolve(images[key]);
+    if(pending[key])return pending[key];
+    const paper=document.getElementById('readingPaper');
+    const url=key==='paper'?paper.dataset.texture:paths[key];
+    const attempt=attempts[key]=(attempts[key]||0)+1;
+    pending[key]=loadFoldFace(url,attempt-1)
+      .then(image=>images[key]=image)
+      .finally(()=>{delete pending[key];});
+    return pending[key];
+  }
+
+  function prepare() {
+    return Promise.all([...Object.keys(paths),'paper'].map(load));
+  }
+
+  function node(key, className) {
+    const image=document.createElement('img');
+    image.alt='';
+    image.draggable=false;
+    image.src=paths[key];
+    if(className)image.className=className;
+    return image;
+  }
+
+  function kitIcon(type) {
+    switch(type) {
+      case 'wear': return 'wear';
+      case 'food': return 'food';
+      case 'act':
+      case 'breath': return 'act';
+      case 'mind': return 'mind';
+      default: return 'item';
+    }
+  }
+
+  return {images,load,prepare,node,kitIcon};
+})();
+
+function paintSlipStock(ctx,w,h,paper) {
+  // Keep the top and bottom of the original sheet, and extend the straight rails through its blank center.
+  const cut=806, band=88, scale=w/paper.width;
+  const extra=h-Math.round(paper.height*scale);
+  ctx.imageSmoothingQuality='high';
+  if(extra<=0){
+    ctx.drawImage(paper,0,0,w,h);
+    return;
+  }
+  const top=Math.round(cut*scale);
+  const cycles=Math.max(1,Math.round(extra/(2*band*scale)));
+  const sampleHeight=Math.max(1,Math.min(band,extra/(2*cycles*scale)));
+  ctx.drawImage(paper,0,0,paper.width,cut,0,0,w,top);
+  for(let index=0;index<cycles;index++){
+    const start=top+Math.round(extra*index/cycles);
+    const middle=top+Math.round(extra*(index+.5)/cycles);
+    const end=top+Math.round(extra*(index+1)/cycles);
+    if(middle>start){
+      ctx.save();
+      ctx.translate(0,middle);
+      ctx.scale(1,-1);
+      ctx.drawImage(paper,0,cut-sampleHeight,paper.width,sampleHeight,0,0,w,middle-start);
+      ctx.restore();
+    }
+    if(end>middle)ctx.drawImage(paper,0,cut-sampleHeight,paper.width,sampleHeight,0,middle,w,end-middle);
+  }
+  ctx.drawImage(paper,0,cut,paper.width,paper.height-cut,0,top+extra,w,h-top-extra);
+}
+
+function makeSlipFoldFront(paper,cssWidth) {
+  const fold=slipArt.images.fold;
+  if(!fold)return paper;
+  const face=document.createElement('canvas');
+  face.width=paper.width;
+  face.height=paper.height;
+  const ctx=face.getContext('2d');
+  ctx.drawImage(paper,0,0);
+  const height=48*face.width/cssWidth;
+  for(const axis of [423,847])ctx.drawImage(fold,0,axis-height/2,face.width,height);
+  return face;
+}
+
 function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, timings, sceneFocus, river}) {
   const $=id=>document.getElementById(id);
   const storageKey='spring-courtyard-1', oldWishKey='exam-wish-score-20261219';
@@ -19823,13 +20062,14 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       <div class="progress-actions">
         <button class="progress-draw" type="button" data-pendant-draw aria-label="抽取挂件"
                 aria-describedby="${badgeId}">
-          <span class="progress-draw-label">抽取挂件</span>
+          <span class="progress-draw-label" aria-hidden="true"></span>
           <span class="progress-count" id="${badgeId}"></span>
         </button>
         <button class="progress-bag" type="button" data-pendant-bag></button>
       </div>
       <p class="progress-explanation">每解锁1个节点 · 得 <strong>6次抽取挂件机会</strong></p>`;
     const draw=box.querySelector('[data-pendant-draw]');
+    draw.querySelector('.progress-draw-label').append(slipArt.node('pendantLabel','round-button-label'));
     const bag=box.querySelector('[data-pendant-bag]');
     const track=box.querySelector('.progress-track');
     draw.onclick=()=>openPendant('draw',draw);
@@ -20847,7 +21087,14 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     const button=$('shakeSlip');
     button.hidden=settled||Boolean(drawRound?.returnStarted&&!drawRound.started);
     button.disabled=Boolean(drawRound);
-    button.textContent=drawRound?'摇签中':'摇签';
+    const wordmark=drawRound?'shakingLabel':'shakeLabel';
+    const label=button.firstElementChild;
+    if(label.dataset.wordmark!==wordmark){
+      const art=slipArt.node(wordmark,'round-button-label');
+      art.dataset.wordmark=wordmark;
+      label.replaceWith(art);
+      button.setAttribute('aria-label',drawRound?'摇签中':'摇签');
+    }
     const again=$('shakeAgain');
     again.disabled=Boolean(drawRound);
     again.textContent=drawRound?'摇签中':'重新抽签';
@@ -20978,16 +21225,22 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     return DRAW_END;
   }
 
-  function readingBlock(name, entries, detail) {
+  function readingBlock(name, entries, detail, kind) {
     const block=document.createElement('section');
     block.className='reading-block';
+    block.dataset.kind=kind;
     const heading=document.createElement('h4');
-    heading.textContent=name;
+    const art=kind==='omen'?'jade':kind==='caution'?'cinnabar':'kit';
+    const label=document.createElement('span');
+    label.className='visually-hidden';
+    label.textContent=name;
+    heading.append(slipArt.node(art,'reading-plaque-art'),slipArt.node(kind+'Label','reading-plaque-title'),label);
     block.append(heading);
     for(const item of entries) {
       const title=document.createElement('h5');
       const body=document.createElement('p');
-      title.textContent=item.title;
+      const icon=kind==='kit'?slipArt.kitIcon(item.iconType):kind;
+      title.append(slipArt.node(icon),item.title);
       gardenCopyLayout.protectedText(body,item[detail]);
       block.append(title,body);
     }
@@ -21005,32 +21258,29 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     lines($('readingTitle'),slip.titleLines,'div');
     lines($('readingPoem'),slip.poemLines);
     $('readingSections').replaceChildren(
-      readingBlock('考场吉兆',slip.strengths,'desc'),
-      readingBlock('避坑提醒',slip.cautions,'desc'),
-      readingBlock('考日开运锦囊',slip.strategies,'action')
+      slipArt.node('fold','slip-paper-crease'),
+      readingBlock('考场吉兆',slip.strengths,'desc','omen'),
+      slipArt.node('fold','slip-paper-crease'),
+      readingBlock('避坑提醒',slip.cautions,'desc','caution'),
+      slipArt.node('fold','slip-paper-crease'),
+      readingBlock('考日开运锦囊',slip.strategies,'action','kit')
     );
     readingSheet.scrollTop=0;
     readingSheet.removeAttribute('data-reading-scrolled');
     paintReadingPaper(paperStock);
+    void slipArt.prepare().catch(()=>{});
   }
 
   function bindReadingPaper(article, surface) {
-    const preload=new Image();
     const context=surface.getContext('2d');
-    // Both border lines are vertical and the art is blank in rows 718–806.
-    const cut=806, band=88;
-    let stock=preload, paintedStock=null, retry=null;
+    let paintedStock=null;
 
-    function paint(readyStock) {
-      if(readyStock)stock=readyStock;
+    function paint(stock=slipArt.images.paper) {
       if(article.hidden||!context)return;
       const box=surface.getBoundingClientRect();
       if(!box.width||!box.height)return;
-      if(!stock.naturalWidth){
-        if(!retry&&stock.complete){
-          retry=loadFoldFace(surface.dataset.texture,++foldLoadAttempt)
-            .then(image=>paint(image)).catch(()=>{}).finally(()=>{retry=null;});
-        }
+      if(!stock){
+        slipArt.load('paper').then(paint,()=>{});
         return;
       }
       const ratio=Math.min(3,devicePixelRatio||1,4096/box.height);
@@ -21039,45 +21289,17 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       if(paintedStock===stock&&surface.width===width&&surface.height===height)return;
       surface.width=width;
       surface.height=height;
-      const sourceWidth=stock.naturalWidth, sourceHeight=stock.naturalHeight;
-      const scale=box.width*ratio/sourceWidth;
-      const fullHeight=Math.round(sourceHeight*scale);
-      const extra=height-fullHeight;
-      if(extra<=0){
-        paintFlatPaper(surface,stock);
-      }else{
-        context.imageSmoothingQuality='high';
-        const top=Math.round(cut*scale);
-        const cycles=Math.max(1,Math.round(extra/(2*band*scale)));
-        const sampleHeight=Math.max(1,Math.min(band,extra/(2*cycles*scale)));
-        context.drawImage(stock,0,0,sourceWidth,cut,0,0,width,top);
-        // Every reflected cycle returns to the row at the cut; preserve both ends of the original.
-        for(let index=0;index<cycles;index++){
-          const start=top+Math.round(extra*index/cycles);
-          const middle=top+Math.round(extra*(index+.5)/cycles);
-          const end=top+Math.round(extra*(index+1)/cycles);
-          if(middle>start){
-            context.save();
-            context.translate(0,middle);
-            context.scale(1,-1);
-            context.drawImage(stock,0,cut-sampleHeight,sourceWidth,sampleHeight,0,0,width,middle-start);
-            context.restore();
-          }
-          if(end>middle){
-            context.drawImage(stock,0,cut-sampleHeight,sourceWidth,sampleHeight,0,middle,width,end-middle);
-          }
-        }
-        context.drawImage(stock,0,cut,sourceWidth,sourceHeight-cut,0,top+extra,width,height-top-extra);
-      }
+      paintSlipStock(context,width,height,stock);
       paintedStock=stock;
       article.removeAttribute('data-paper-missing');
     }
-    preload.addEventListener('load',()=>paint(),{once:true});
-    preload.addEventListener('error',()=>paint(),{once:true});
     if('ResizeObserver' in window)new ResizeObserver(()=>paint()).observe(article);
     window.addEventListener('resize',()=>paint(),{passive:true});
-    preload.src=surface.dataset.texture;
     return paint;
+  }
+
+  function mountSlipOrnaments(host) {
+    host.append(slipArt.node('garden','slip-paper-garden'));
   }
 
 
@@ -21100,6 +21322,7 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
 
   const readingSheet=$('sheet');
   const paintReadingPaper=bindReadingPaper($('slipReading'),$('readingPaper'));
+  mountSlipOrnaments($('slipOrnaments'));
   let readingArrival=[], readingReturn, interruptedFold=[];
 
   function clearInterruptedFold() {
@@ -21118,7 +21341,7 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     if(readingMotion.matches)return;
     const phases=[
       [$('readingSerial').parentElement,0],
-      [$('readingTitle'),0],
+      [$('slipOrnaments'),0],
       [$('readingPoem'),80],
       [$('readingSections'),150],
       [$('readingFooter').parentElement,150],
@@ -21255,7 +21478,7 @@ readingMotion.addEventListener('change', () => {
       job.effects.forEach(effect=>effect.cancel());
       job.effects=[];
       // Keep the parked sheet while the reading surface is painted at the same coordinates.
-      showReading(slip,'result',job.play.stock[0]);
+      showReading(slip,'result',job.play.paper);
       fortuneFoldCanvas.style.filter='none';
       enterReadingBody();
       reportFoldFrame({phase:'overlap',time:foldDurationMs});
@@ -21276,11 +21499,12 @@ readingMotion.addEventListener('change', () => {
       if(!isCurrent())return;
       clearTimeout(job.deadline);
       if(!stock||readingMotion.matches){complete();return;}
-      job.play={stock,elapsed:null};
+      job.play={paper:stock[0],stock,elapsed:null};
       const paper=fortuneFoldCanvas;
       stage.setAttribute('data-fortune-folding','');
       $('sound').inert=true;
       paper.hidden=false;
+      job.play.stock=[makeSlipFoldFront(stock[0],paper.getBoundingClientRect().width*320/360),stock[1]];
       job.effects=[
         $('sheet').animate([{transform:'none',opacity:1},
           {transform:'translateY(44px)',opacity:0}],{duration:280,easing:'cubic-bezier(.4,0,.65,1)',fill:'forwards'}),
@@ -21633,7 +21857,10 @@ function createWishTree(stage, scene, sheet, navigation) {
     if(active!==null)return;
     silenceEffects();
     clearInterruptedFold();
-    if(which==='draw')preparePaperSound();
+    if(which==='draw'){
+      preparePaperSound();
+      void slipArt.prepare().catch(()=>{});
+    }
     else if(state.soundOn&&which==='fish')audioReady(true);
     setPanel(which);
     if(which==='fish'){
@@ -21700,108 +21927,138 @@ function createWishTree(stage, scene, sheet, navigation) {
   }
 
   function makePoster(slip, forExport=false) {
-    const img=document.createElement('canvas');
-    img.width=720;
-    img.lang=document.documentElement.lang;
-    const ctx=img.getContext('2d');
-    const family=getComputedStyle(stage).fontFamily;
+    const page=document.createElement('canvas');
+    const width=page.width=720;
+    page.lang=document.documentElement.lang;
+    const ctx=page.getContext('2d');
+    const art=slipArt.images;
+    const style=getComputedStyle($('slipReading'));
+    const serif=style.getPropertyValue('--slip-serif').trim();
+    const body=style.getPropertyValue('--ui-font').trim();
+    const left=51, right=669, itemX=104, paperScale=2;
+    const foldHeight=48*paperScale;
     const rows=[];
-    const width=566, center=360, start=77;
-    let y=79;
-    function text(value,size,weight,color,{align='center',leading=size*1.25,gap=0,singleLine=false}={}) {
+    const pictures=[];
+    let y=73;
+
+    function text(value,x,top,size,weight,color,options={}) {
+      const {family=body,maxWidth=right-x,leading=size*1.36,wrap=false,align='left'}=options;
       const font=weight+' '+size+'px '+family;
       ctx.font=font;
       const fits=line=>{
-        const metrics=ctx.measureText(line);
-        return Math.max(metrics.width,metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight)<=width;
+        const measured=ctx.measureText(line);
+        return Math.max(measured.width,measured.actualBoundingBoxLeft+measured.actualBoundingBoxRight)<=maxWidth;
       };
-      for(const line of singleLine?[value]:gardenCopyLayout.posterLines(value,fits))put(line);
-      y+=gap;
-      function put(content) {
-        rows.push({content,y,font,color,align});
-        y+=leading;
-      }
+      const lines=wrap?gardenCopyLayout.posterLines(value,fits):[value];
+      lines.forEach((line,index)=>rows.push({line,x,y:top+index*leading,font,color,align}));
+      return top+lines.length*leading;
     }
-    text('2026.12.19 专属赴考签',30,500,'#735d42',{gap:10});
-    text(slip.serial,32,500,'#845733',{gap:28});
-    for(const line of slip.titleLines)text(line,66,600,'#993e2a',{leading:78});
-    y+=32;
-    for(const line of slip.poemLines)text(line,33,500,'#3e4036',{leading:48,singleLine:true});
-    const divider=y+12;
-    y+=39;
+
+    const gardenWidth=390, gardenHeight=gardenWidth*art.garden.height/art.garden.width;
+    const gardenRight=width-22, gardenTop=19;
+    text('2026.12.19 专属赴考签',left,y,24,500,'#73563C');
+    y+=38;
+    text(slip.serial,left,y,27,600,'#5B3B24',{family:serif});
+    y+=47;
+    for(const line of slip.titleLines)y=text(line,left,y,61,700,'#9A3420',{family:serif,leading:76});
+    y=Math.max(y+16,Math.ceil(gardenTop+gardenHeight)+16);
+    for(const line of slip.poemLines)y=text(line,left,y,28,500,'#433021',{leading:43});
+
+    y+=16;
+    pictures.push([art.fold,0,y,width,foldHeight]);
+    y+=foldHeight+21;
+    const plaqueX=left, plaqueWidth=376;
+    pictures.push([art.kit,plaqueX,y,plaqueWidth,82]);
+    const plaqueFontScale=82/40;
+    pictures.push([art.kitLabel,plaqueX+plaqueWidth*.5-art.kitLabel.width*plaqueFontScale/2,
+      y+12*plaqueFontScale,art.kitLabel.width*plaqueFontScale,art.kitLabel.height*plaqueFontScale]);
+    y+=102;
+
     for(const item of slip.strategies) {
-      text(item.title,34,600,'#85412c',{align:'left',leading:43});
-      text('· '+item.action,32,400,'#4e4a3f',{align:'left',leading:43,gap:17});
+      pictures.push([art[slipArt.kitIcon(item.iconType)],left,y+2,38,38]);
+      y=text(item.title,itemX,y,30,600,'#8E561C',{family:serif,leading:44,wrap:true});
+      y=text(item.action,itemX,y,26,400,'#4C3C2C',{leading:38,wrap:true})+25;
     }
-    const footerRule=Math.ceil(Math.max(y+12,874));
+    pictures.push([art.fold,0,y,width,foldHeight]);
+    const footerTop=y+foldHeight+18;
+    page.height=Math.ceil(footerTop+(forExport?420:330));
+
     if(forExport){
-      img.height=1133+footerRule-874;
+      text('海绵大观园',left,footerTop+25,32,600,'#5C3822',{family:serif});
+      text('长按识别二维码',left,footerTop+74,22,500,'#76573B');
+      text('抽取你的专属赴考签',left,footerTop+105,22,500,'#76573B');
     }else{
-      y=Math.max(y+20,953);
-      text('海绵大观园',29,500,'#675e4f');
-      img.height=Math.ceil(Math.max(1040,y+49));
+      text('海绵大观园',width/2,footerTop+17,29,600,'#5C3822',
+        {family:serif,maxWidth:right-left,align:'center'});
     }
-    ctx.fillStyle='#f7f0df';
-    ctx.fillRect(0,0,img.width,img.height);
-    ctx.strokeStyle='#b48d55';
-    ctx.lineWidth=2;
-    ctx.strokeRect(25,25,670,img.height-50);
-    ctx.fillStyle='#823e2a';
-    ctx.fillRect(25,25,670,10);
-    ctx.strokeStyle='#c3a779';
+
+    paintSlipStock(ctx,width,page.height,art.paper);
+    ctx.imageSmoothingQuality='high';
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(start,divider);
-    ctx.lineTo(img.width-start,divider);
-    ctx.stroke();
+    ctx.moveTo(gardenRight-gardenWidth,gardenTop);
+    ctx.lineTo(gardenRight-49,gardenTop);
+    ctx.lineTo(gardenRight,gardenTop+49);
+    ctx.lineTo(gardenRight,gardenTop+gardenHeight);
+    ctx.lineTo(gardenRight-gardenWidth,gardenTop+gardenHeight);
+    ctx.clip();
+    ctx.drawImage(art.garden,gardenRight-gardenWidth,gardenTop,gardenWidth,gardenHeight);
+    ctx.restore();
+    for(const picture of pictures)ctx.drawImage(...picture);
+
     ctx.textBaseline='top';
     for(const row of rows) {
       ctx.font=row.font;
       ctx.textAlign=row.align;
       ctx.fillStyle=row.color;
-      ctx.fillText(row.content,row.align==='center'?center:start,row.y);
+      ctx.fillText(row.line,row.x,row.y);
     }
-    if(forExport) {
-      const codeBoxTop=footerRule+24;
-      ctx.strokeStyle='#d6ba92';
-      ctx.lineWidth=2;
-      ctx.beginPath();
-      ctx.moveTo(74,footerRule);
-      ctx.lineTo(646,footerRule);
-      ctx.stroke();
-      ctx.textAlign='left';
-      ctx.fillStyle='#5c3822';
-      ctx.font='600 32px '+family;
-      ctx.fillText('海绵大观园',76,footerRule+42);
-      ctx.fillStyle='#fffcf5';
-      ctx.strokeStyle='#d2b286';
-      ctx.beginPath();
-      ctx.roundRect(496,codeBoxTop,148,148,12);
-      ctx.fill();
-      ctx.stroke();
-      // Reserve 124×124 for a verified code and its own 12px quiet zone.
-      ctx.fillStyle='#fff';
-      ctx.fillRect(508,codeBoxTop+12,124,124);
-      ctx.strokeStyle='#a66238';
-      ctx.lineWidth=3;
-      ctx.beginPath();
-      for(const [x,y,dx,dy] of [[504,codeBoxTop+8,1,1],[636,codeBoxTop+8,-1,1],
-         [504,codeBoxTop+140,1,-1],[636,codeBoxTop+140,-1,-1]]){
-        ctx.moveTo(x,y+dy*16);
-        ctx.lineTo(x,y);
-        ctx.lineTo(x+dx*16,y);
-      }
-      ctx.stroke();
-    }
-    return img.toDataURL('image/png');
+    if(forExport)paintSlipCode(ctx,520,Math.round(footerTop)+17);
+    return page.toDataURL('image/png');
   }
+
+  function paintSlipCode(ctx,x,y) {
+    const code=["111111100001001010111001101111111","100000100111100100001010001000001","101110101001101010101111001011101","101110101101000001010011101011101","101110101110001110111011101011101","100000101101100001001110001000001","111111101010101010101010101111111","000000001000100010001111100000000","101111100010011001010010101111100","111100001000010000110101001101111","101111100001011110100000011010110","110001001010110100011110111011110","001011110000101011010010010111010","100111011100000100010111001100111","101101101001001110101010011111010","111111000110100100011111011000100","000101101011111111000011110110001","101001011001001011111101001101101","111110101110111100101100010110110","100111011000111000001101100111111","111011101100100100100011110011010","110011001000100111111111001001001","101100100110111000000100010000010","101111000010101010111110001001111","100110110011101011010011111110010","000000001111001011111110100010101","111111100111001111000001101010110","100000101011001111101101100011110","101110101011010110000010111111000","101110101001001101111101110011111","101110101010001110001001111100100","100000100000000100100100010011100","111111101101100101010011110100010"];
+    ctx.fillStyle='#fffcf5';
+    ctx.strokeStyle='#d2b286';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.roundRect(x,y,148,148,12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle='#fff';
+    ctx.fillRect(x+12,y+12,124,124);
+    ctx.strokeStyle='#a66238';
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    for(const [left,top,dx,dy] of [[8,8,1,1],[140,8,-1,1],[8,140,1,-1],[140,140,-1,-1]]){
+      ctx.moveTo(x+left,y+top+dy*16);
+      ctx.lineTo(x+left,y+top);
+      ctx.lineTo(x+left+dx*16,y+top);
+    }
+    ctx.stroke();
+
+    const cell=Math.floor(124/(code.length+8));
+    const edge=Math.floor((148-cell*code.length)/2);
+    ctx.fillStyle='#23190F';
+    code.forEach((row,dy)=>{
+      for(let dx=0;dx<row.length;dx++){
+        if(row[dx]==='1')ctx.fillRect(x+edge+dx*cell,y+edge+dy*cell,cell,cell);
+      }
+    });
+  }
+
   function savePoster() {
-    const a=document.createElement('a');
-    const slip=posterOrigin?.slip;
-    if(!slip)return;
-    a.href=makePoster(slip,true);
-    a.download='赴考签-'+slip.footerTag+'.png';
-    a.click();
-    $('posterDialog').close();
+    const origin=posterOrigin;
+    if(!origin?.download||!posterIsCurrent(origin)||origin.saving)return;
+    origin.saving=true;
+    const link=document.createElement('a');
+    link.href=origin.download;
+    link.download='赴考签-'+origin.slip.footerTag+'.png';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    posterDialog.close();
   }
 
   const pendantAvatarCalibration = {"0":{"leftPct":21.748,"node":"49:7532","sizePct":58.807,"topPct":19.398},"1":{"leftPct":23.531,"node":"49:7534","sizePct":52.307,"topPct":24.004},"2":{"leftPct":26.102,"node":"49:7536","sizePct":47.26,"topPct":27.837},"3":{"leftPct":22.291,"node":"49:7538","sizePct":55.197,"topPct":22.039},"4":{"leftPct":21.32,"node":"49:7540","sizePct":58.716,"topPct":20.484},"5":{"leftPct":28.247,"node":"49:7542","sizePct":43.063,"topPct":27.159},"6":{"leftPct":23.935,"node":"49:7544","sizePct":53.392,"topPct":25.67},"7":{"leftPct":22.57,"node":"49:7546","sizePct":54.861,"topPct":22.159},"8":{"leftPct":24.055,"node":"49:7548","sizePct":51.575,"topPct":24.102},"9":{"leftPct":22.662,"node":"49:7550","sizePct":54.267,"topPct":18.229},"10":{"leftPct":25.902,"node":"49:7552","sizePct":47.249,"topPct":21.376},"11":{"leftPct":24.215,"node":"49:7554","sizePct":51.57,"topPct":20.745},"12":{"leftPct":23.941,"node":"49:7556","sizePct":51.802,"topPct":24.257},"13":{"leftPct":21.121,"node":"49:7558","sizePct":58.294,"topPct":22.004},"14":{"leftPct":22.357,"node":"49:7560","sizePct":54.656,"topPct":24.36},"15":{"leftPct":22.531,"node":"49:7562","sizePct":54.495,"topPct":22.421},"16":{"leftPct":21.056,"node":"49:7564","sizePct":56.941,"topPct":19.542},"17":{"leftPct":21.793,"node":"49:7566","sizePct":57.266,"topPct":18.638},"18":{"leftPct":25.342,"node":"49:7568","sizePct":49.315,"topPct":21.825},"19":{"leftPct":22.917,"node":"49:7570","sizePct":53.219,"topPct":25.709},"20":{"leftPct":22.678,"node":"49:7572","sizePct":54.233,"topPct":22.521},"21":{"leftPct":22.921,"node":"49:7574","sizePct":50.782,"topPct":23.347},"22":{"leftPct":23.515,"node":"49:7576","sizePct":52.151,"topPct":24.019},"23":{"leftPct":25.759,"node":"49:7578","sizePct":49.019,"topPct":23.172},"24":{"leftPct":25.869,"node":"49:7580","sizePct":43.435,"topPct":27.021},"25":{"leftPct":22.716,"node":"49:7582","sizePct":54.442,"topPct":22.054},"26":{"leftPct":20.238,"node":"49:7584","sizePct":58.389,"topPct":19.749},"27":{"leftPct":22.668,"node":"49:7586","sizePct":54.349,"topPct":22.352},"28":{"leftPct":22.809,"node":"49:7588","sizePct":54.066,"topPct":22.494},"29":{"leftPct":21.388,"node":"49:7590","sizePct":55.867,"topPct":20.647}};
@@ -22124,17 +22381,62 @@ function createWishTree(stage, scene, sheet, navigation) {
   $('readSlip').onclick=beginFortuneReading;
   let posterOrigin=null;
   const posterDialog=$('posterDialog');
+  const posterImage=$('posterImage');
+  const posterSave=$('posterSave');
+  const posterStatus=$('posterStatus');
+  const posterScroll=$('posterScroll');
+  const posterIsCurrent=origin=>posterOrigin===origin&&posterDialog.open&&origin.slip===currentSlip&&active==='result';
+
+  async function preparePoster(origin) {
+    origin.failed=false;
+    posterSave.disabled=true;
+    posterSave.textContent='存入相册';
+    posterStatus.hidden=true;
+    posterImage.hidden=true;
+    posterScroll.setAttribute('aria-busy','true');
+    try{
+      await Promise.all([slipArt.prepare(),document.fonts.ready]);
+      if(!posterIsCurrent(origin))return;
+      const preview=makePoster(origin.slip);
+      const download=makePoster(origin.slip,true);
+      posterImage.src=preview;
+      await posterImage.decode();
+      if(!posterIsCurrent(origin))return;
+      origin.download=download;
+      posterImage.hidden=false;
+      posterScroll.scrollTop=0;
+      posterSave.disabled=false;
+    }catch{
+      if(!posterIsCurrent(origin))return;
+      origin.failed=true;
+      posterStatus.hidden=false;
+      posterSave.textContent='重试';
+      posterSave.disabled=false;
+    }finally{
+      if(posterIsCurrent(origin))posterScroll.removeAttribute('aria-busy');
+    }
+  }
+
   $('posterPreview').onclick=()=>{
-    if(!currentSlip)return;
-    posterOrigin={slip:currentSlip,scroll:$('sheet').scrollTop};
-    $('posterImage').src=makePoster(posterOrigin.slip);
+    if(!currentSlip||active!=='result'||posterDialog.open)return;
+    const origin={slip:currentSlip,scroll:$('sheet').scrollTop};
+    posterOrigin=origin;
+    posterImage.removeAttribute('src');
     posterDialog.showModal();
+    void preparePoster(origin);
   };
-  $('posterSave').onclick=savePoster;
+  posterSave.onclick=()=>{
+    if(posterOrigin?.failed)void preparePoster(posterOrigin);
+    else savePoster();
+  };
   $('posterBack').onclick=()=>posterDialog.close();
   posterDialog.addEventListener('close',()=>{
+    if(posterDialog.open)return;
     const origin=posterOrigin;
     posterOrigin=null;
+    posterImage.removeAttribute('src');
+    posterImage.hidden=true;
+    posterScroll.removeAttribute('aria-busy');
     if(active!=='result'||!origin||origin.slip!==currentSlip)return;
     $('posterPreview').focus({preventScroll:true});
     $('sheet').scrollTop=origin.scroll;
