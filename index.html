@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#e9decb">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="f492e90b37eb"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="a6ca7297de86"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -3774,7 +3774,7 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
   top:var(--impact-y);
   border-radius:50%;
   background:radial-gradient(ellipse,#FFF3C800 33%,#E8B24A6d 60%,#E8B24A00 75%);
-  transform:translate(-50%,-40%);
+  transform:translate(-50%,-50%) rotate(16deg);
   opacity:0;
 }
 #woodfishCombo[data-tier="2"] .combo-aura { opacity:.16 }
@@ -3873,9 +3873,10 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
 #woodfishCombo .combo-timer { width:62%; height:4.5px; margin:3px auto 0; border-radius:999px; background:rgba(82,42,18,0.28); border:0.75px solid rgba(240,204,132,0.55); box-shadow:inset 0 1px 2px rgba(48,22,8,0.35), 0 1px 4px rgba(255,238,188,0.45); overflow:hidden; }
 #woodfishCombo .combo-timer i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, #D98B2B 0%, #F7CE68 58%, #FFF4C9 96%, #FFFFFF 100%); box-shadow:0 0 6px rgba(255,226,138,0.85); transform-origin:left; }
 #woodfishCombo[data-tier='4'] .combo-timer i { background:linear-gradient(90deg, #E35D30 0%, #F6B84C 45%, #FFF2B8 90%, #FFFFFF 100%); box-shadow:0 0 8px rgba(255,212,110,0.95); }
-.combo-ring { width:var(--ring-width); height:calc(var(--ring-width) * .56); border:1.6px solid rgba(242,196,94,0.88); box-shadow:0 0 10px rgba(255,224,136,0.68), 0 0 2px rgba(255,248,220,0.9), inset 0 0 8px rgba(255,243,200,0.58); border-radius:50%; }
-.combo-ring[data-outer] { border:1.25px solid rgba(255,243,200,0.92); box-shadow:0 0 14px rgba(255,226,144,0.55), inset 0 0 6px rgba(255,250,228,0.45); }
-.combo-ring[data-rapid] { border-color:#FFF2BF; box-shadow:0 0 14px rgba(255,214,102,0.92), 0 0 4px #FFF9DE, inset 0 0 8px rgba(255,246,204,0.78); }
+.combo-ring { width:var(--ring-width); height:calc(var(--ring-width) * 0.44); border:1.6px solid rgba(244,202,102,0.9); box-shadow:0 0 8px rgba(255,224,136,0.58), inset 0 0 6px rgba(255,243,200,0.5); border-radius:50%; will-change:transform,opacity; }
+.combo-ring[data-outer] { border:1.2px solid rgba(255,244,208,0.88); box-shadow:0 0 10px rgba(255,226,144,0.45); }
+.combo-ring[data-rapid] { border-color:#FFF2BF; box-shadow:0 0 10px rgba(255,214,102,0.8), inset 0 0 6px rgba(255,246,204,0.62); }
+#woodfishCombo .combo-particle:not([hidden]) { will-change:transform,opacity; }
 .combo-contact { width:30px; height:30px; border-radius:50%; background:radial-gradient(circle, rgba(255,253,240,0.98) 0%, rgba(255,232,158,0.78) 38%, rgba(242,184,76,0.22) 70%, rgba(242,184,76,0) 100%); box-shadow:0 0 14px rgba(255,228,144,0.72); }
 #woodfishCombo .combo-aura { width:clamp(124px,46vw,202px); height:clamp(86px,34vw,138px); background:radial-gradient(ellipse, rgba(255,247,212,0.18) 0%, rgba(248,205,104,0.48) 46%, rgba(232,160,64,0.18) 68%, rgba(232,160,64,0) 80%); }
 #woodfishCombo[data-tier='2'] .combo-aura { opacity:.22 }
@@ -18811,11 +18812,14 @@ var decodeFont = function (bytes) { return __awaiter(void 0, void 0, void 0, fun
   let scale=1, center, transition=null, viewport;
   const mix=(a,b,t)=>a+(b-a)*t;
 
-  function metrics() {
+  function readMetrics() {
     const w=stage.clientWidth,h=stage.clientHeight;
     const fit=Math.max(w/width,h/height);
     return {w,h,fit};
   }
+  let viewportMetrics=readMetrics();
+  const metrics=()=>viewportMetrics;
+  const measure=()=>{viewportMetrics=readMetrics();};
 
   function overview() {
     const {h,fit}=metrics();
@@ -18874,7 +18878,7 @@ var decodeFont = function (bytes) { return __awaiter(void 0, void 0, void 0, fun
 
   center=overview();
   return {
-    project,invert,step,place,overview,
+    project,invert,step,place,overview,measure,
     focus:(point,zoom,ms)=>animate(zoom,point,ms),
     bounds:()=>({scale,center:[...center],...metrics()}),
     snapshot:()=>({scale,center:[...center]}),
@@ -19953,17 +19957,28 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     const reached=Math.min(goal,total);
     const totalText=total.toLocaleString('zh-CN')+' / '+goal.toLocaleString('zh-CN')+' 次';
     const drawsLeft=remaining();
+    const drawLabel='剩余 '+drawsLeft+' 次';
+    const bagLabel='已获 '+state.owned.length+' 款';
     for(const view of progressViews) {
-      view.output.textContent=totalText;
-      view.track.style.setProperty('--progress-fraction',reached/goal);
-      view.track.setAttribute('aria-valuenow',String(reached));
-      view.track.setAttribute('aria-valuetext',totalText);
-      view.milestones.forEach((node,i)=>node.dataset.reached=String(total>=STAGE_MILESTONES[i]));
-      view.badge.textContent=String(drawsLeft);
-      view.badge.setAttribute('aria-label','剩余 '+drawsLeft+' 次');
-      view.bag.textContent='已获 '+state.owned.length+' 款';
+      if(view.total!==total) {
+        view.total=total;
+        view.output.textContent=totalText;
+        view.track.style.setProperty('--progress-fraction',reached/goal);
+        view.track.setAttribute('aria-valuenow',String(reached));
+        view.track.setAttribute('aria-valuetext',totalText);
+        view.milestones.forEach((node,i)=>{
+          const value=String(total>=STAGE_MILESTONES[i]);
+          if(node.dataset.reached!==value)node.dataset.reached=value;
+        });
+      }
+      if(view.drawsLeft!==drawsLeft) {
+        view.drawsLeft=drawsLeft;
+        view.badge.textContent=String(drawsLeft);
+        view.badge.setAttribute('aria-label',drawLabel);
+      }
+      if(view.bag.textContent!==bagLabel)view.bag.textContent=bagLabel;
     }
-    $('pendantLeft').textContent='剩余 '+drawsLeft+' 次';
+    if($('pendantLeft').textContent!==drawLabel)$('pendantLeft').textContent=drawLabel;
     updateHistoryPlaque();
   }
   const effectIds = ['reel-tick', 'pendant-reveal', 'wish-ribbon',
@@ -20255,23 +20270,32 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       root.append(...slots.map(slot=>slot.node));
       return slots;
     }
-    const particles = pool('combo-particle',36), rings = pool('combo-ring',10);
+    const particles = pool('combo-particle',26), rings = pool('combo-ring',10);
     const clamp = (value, min, max) => Math.max(min,Math.min(value,max));
 
-    function layout() {
+    function measure() {
+      const {w} = camera.bounds();
       const bounds = stage.getBoundingClientRect();
       const navBottom = $('nearNavigation').getBoundingClientRect().bottom - bounds.top;
       const panelTop = $('sheet').getBoundingClientRect().top - bounds.top;
       const [fx,fy] = camera.project([657,1305]);
       const badgeTop = clamp(fy-181,navBottom+11,Math.max(navBottom+11,panelTop-205));
       const milestoneTop = badgeTop+84;
-      root.style.setProperty('--badge-top',badgeTop+'px');
-      root.style.setProperty('--milestone-top',milestoneTop+'px');
-      root.style.setProperty('--impact-x',fx+'px');
-      root.style.setProperty('--impact-y',fy+'px');
-      stage.style.setProperty('--woodfish-panel-top',panelTop+'px');
-      return {x:fx,y:fy, blessingTop:Math.min(panelTop-32,Math.max(milestoneTop+56,fy-29)),
-        blessingMin:milestoneTop+50, panelTop};
+      const ringOrigin=camera.project([632,1408]), auraOrigin=camera.project([628,1425]);
+      const particleOrigin=camera.project([636,1388]);
+      return {x:fx,y:fy,w,navBottom,badgeTop,milestoneTop,ringOrigin,auraOrigin,particleOrigin,
+        blessingTop:Math.min(panelTop-42,Math.max(milestoneTop+95,fy+24)),panelTop};
+    }
+
+    let positioned;
+    function position(geometry) {
+      if (positioned?.badgeTop !== geometry.badgeTop) root.style.setProperty('--badge-top',geometry.badgeTop+'px');
+      if (positioned?.milestoneTop !== geometry.milestoneTop) root.style.setProperty('--milestone-top',geometry.milestoneTop+'px');
+      const [auraX,auraY]=geometry.auraOrigin;
+      if (positioned?.auraOrigin[0] !== auraX) root.style.setProperty('--impact-x',auraX+'px');
+      if (positioned?.auraOrigin[1] !== auraY) root.style.setProperty('--impact-y',auraY+'px');
+      if (positioned?.panelTop !== geometry.panelTop) stage.style.setProperty('--woodfish-panel-top',geometry.panelTop+'px');
+      positioned=geometry;
     }
 
     function erase(slot) {
@@ -20307,39 +20331,84 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       const slot=reuse(rings,false);
       const rapid=speedTier>=3;
       Object.assign(slot.node.style,{left:x+'px',top:y+'px'});
-      slot.node.style.setProperty('--ring-width',(tier===1?86:112)+'px');
+      slot.node.style.setProperty('--ring-width',(tier===1?96:124)+'px');
       slot.node.toggleAttribute('data-outer',outer);
       slot.node.toggleAttribute('data-rapid',rapid);
-      animate(slot,[
-        {transform:'translate(-50%,-50%) scale(.85)',opacity:rapid?.82:outer?.44:.55},
-        {transform:'translate(-50%,-50%) scale('+ (outer?1.64:1.45) +')',opacity:0}
-      ],{duration:(outer?420:360)/(rapid?1.35:1),delay:outer?44:0,easing:'ease-out',fill:'backwards'});
+      const peak=rapid?.86:outer?.52:.68;
+      const keyframes=[
+        [0,2,.56,0],[.12,-1,.84,peak],[.55,-7,outer?1.44:1.28,peak*.58],[1,-14,outer?1.86:1.58,0]
+      ].map(([offset,y,scale,opacity])=>({offset,opacity,
+        transform:`translate(-50%, -50%) translateY(${y}px) rotate(16deg) scale(${scale})`}));
+      animate(slot,keyframes,{duration:outer?580:480,delay:outer?68:0,
+        easing:'cubic-bezier(0.16, 0.84, 0.34, 1)',fill:'backwards'});
     }
 
-    function scatter(x,y,tier,festive) {
-      const counts=[[0,0],[3,4],[5,7],[6,9]];
-      const [lo,hi]=festive?[16,20]:counts[tier-1];
+    const particleSpec = {"petal_and_blossom":{"duration":[820,1080],"distance":[28,88],"apex":[48,96],"fall":[24,42]},"sparkle":{"duration":[580,780],"distance":[18,68],"apex":[54,102],"fall":[0,0]},"cloud":{"duration":[860,1100],"distance":[34,82],"apex":[46,84],"fall":[0,0]},"bell":{"duration":[780,980],"distance":[26,72],"apex":[50,88],"fall":[18,18]},"koi":{"duration":[840,1060],"distance":[36,86],"apex":[58,98],"fall":[28,28]},"offsets":[0.0,0.14,0.3,0.48,0.66,0.84,1.0],"counts":{"tier2":[2,3],"tier3":[3,5],"tier4":[4,6],"festive_milestone":[12,14]}};
+    const between = (lo,hi) => lo+(hi-lo)*Math.random();
+    const apexCurve = (t,apex,fall) => {
+      const rise=Math.sqrt(apex), drop=Math.sqrt(fall);
+      return (t*(rise+drop)-rise)**2-apex;
+    };
+
+    function particleFlight(shape, direction, x, width, delay) {
+      const flower=shape==='petal'||shape==='blossom';
+      const ranges=particleSpec[flower?'petal_and_blossom':shape];
+      const distance=between(...ranges.distance);
+      const apex=between(...ranges.apex);
+      const fall=between(...ranges.fall);
+      const turn=direction*between(32,68);
+      const wind=between(4,12);
+      const scale=[.25,1.08,1.04,1,.99,.94,.86];
+      const pulse=[.20,1.16,.78,1.04,.65,.36,0];
+      const swing=[0,-18,13,-7,3,-1,0];
+      const keyframes=particleSpec.offsets.map((offset,i)=>{
+        const spread=1-(1-offset)**(flower?2.2:1.45);
+        const windShift=flower?wind*Math.sin(2.1*Math.PI*offset):0;
+        const dx=clamp(direction*distance*spread+windShift,14-x,width-14-x);
+        const dy=fall?apexCurve(offset,apex,fall):-apex*(1-(1-offset)**1.55);
+        let angle, stretch=1, size=scale[i];
+        if(flower) {
+          angle=turn*Math.sin(Math.PI*offset*.76);
+          stretch=1-.24*Math.sin(Math.PI*offset);
+        } else if(shape==='sparkle') {
+          angle=direction*16*offset;
+          size=pulse[i];
+        } else if(shape==='cloud') {
+          angle=direction*8*Math.sin(Math.PI*offset*1.6);
+        } else if(shape==='bell') {
+          angle=direction*swing[i];
+        } else {
+          angle=direction*(-26+40*offset);
+        }
+        const alpha=i===0||i===6?0:Math.min(1,(1-offset)/.35);
+        const opacity=shape==='sparkle'?alpha*[0,1,.69,.97,.63,.44,0][i]:alpha;
+        return {offset,opacity,
+          transform:`translate(-50%, -50%) translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${angle.toFixed(2)}deg) scale(${(size*stretch).toFixed(3)}, ${size})`};
+      });
+      return {keyframes,timing:{duration:between(...ranges.duration),delay,easing:'linear',fill:'backwards'}};
+    }
+
+    function scatter(x,y,w,tier,festive) {
+      const counts=particleSpec.counts;
+      const [lo,hi]=festive?counts.festive_milestone:counts['tier'+tier];
       const amount=lo+Math.floor(Math.random()*(hi-lo+1));
-      const range=festive?144:84;
+      const stagger=[0];
+      for(let i=1;i<amount;i++) stagger.push(stagger[i-1]+between(14,24));
+      const fitDelay=Math.min(1,85/stagger.at(-1));
       for(let i=0;i<amount;i++){
         const slot=reuse(particles,festive);
         if(!slot)break;
-        const pool=shapes[tier-1];
+        const variants=shapes[tier-1];
         const shape=festive&&i<festiveShapes.length?festiveShapes[i]:
-          !festive&&tier>=3&&i===0?'sparkle':pool[Math.floor(Math.random()*pool.length)];
-        const direction = amount===1?0:2*i/(amount-1)-1;
-        const dx=clamp(direction*(range*(.52+Math.random()*.48)),12-x,camera.bounds().w-12-x);
-        const dy=-(festive?76:35)-Math.random()*(festive?64:66);
-        const angle=(Math.random()-.5)*265;
-        slot.node.style.left=x+'px';
-        slot.node.style.top=y+'px';
+          !festive&&tier>=3&&i===0?'sparkle':variants[Math.floor(Math.random()*variants.length)];
+        const direction=i<(amount-1)/2?-1:1;
+        const left=x+between(-18,18), top=y+between(-8,8);
+        slot.node.style.left=left+'px';
+        slot.node.style.top=top+'px';
         slot.node.dataset.shape=shape;
         slot.node.toggleAttribute('data-festive',festive);
-        animate(slot,[
-          {transform:'translate(-50%,-50%) scale(.66)',opacity:.8},
-          {transform:`translate(${dx*.75}px,${dy}px) rotate(${angle*.6}deg)`,opacity:.94,offset:.54},
-          {transform:`translate(${dx}px,${dy+35}px) rotate(${angle}deg) scale(.72)`,opacity:0}
-        ],{duration:(festive?690:400)+Math.random()*150,easing:'ease-out'});
+        const flight=particleFlight(shape,direction,left,w,stagger[i]*fitDelay);
+        animate(slot,flight.keyframes,flight.timing);
       }
     }
 
@@ -20364,7 +20433,7 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       clearBlessings();
     }
     reducedMotion.addEventListener('change',clear);
-    new ResizeObserver(()=>{if(active==='fish'&&count){clearBlessings();layout();}}).observe(stage);
+    new ResizeObserver(()=>{if(active==='fish'&&count){clearBlessings();position(measure());}}).observe(stage);
 
     function impact(tier, dx, dy) {
       if(tier<3||reducedMotion.matches||document.hidden)return;
@@ -20381,7 +20450,7 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       flashMotion.onfinish=()=>{flash.hidden=true;};
     }
 
-    function hit(stamp, speedTier) {
+    function hit(stamp, speedTier, geometry) {
       if(stamp-previous>keepAlive)count=0;
       previous=stamp;
       count++;
@@ -20389,8 +20458,8 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       idle=setTimeout(expire,keepAlive+1);
       const tier=count>=30?4:count>=15?3:count>=5?2:1;
       const word=awards.get(count)||(count>100&&count%50===0?'好运连连！':null);
-      const geometry=layout();
-      root.dataset.tier=String(tier);
+      position(geometry);
+      if (root.dataset.tier !== String(tier)) root.dataset.tier=String(tier);
       root.dataset.combo=String(count);
       if(tier>1){
         badgeWrap.hidden=false;
@@ -20409,9 +20478,9 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
         meterMotion=meter.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],
                                   {duration:keepAlive,fill:'forwards'});
       }
-      const {x,y}=geometry;
-      wave(x,y+18,false,tier,speedTier);
-      if(tier>1)wave(x,y+18,true,tier,speedTier);
+      const {ringOrigin,particleOrigin,w}=geometry;
+      wave(...ringOrigin,false,tier,speedTier);
+      if(tier>1)wave(...ringOrigin,true,tier,speedTier);
       if(word){
         awardMotion?.cancel();
         milestone.textContent=word;
@@ -20419,14 +20488,14 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
         awardMotion=milestone.animate([{opacity:.72},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],
                                       {duration:1150});
         awardMotion.onfinish=()=>{milestone.hidden=true;};
-        scatter(x,y-18,tier,true);
+        scatter(...particleOrigin,w,tier,true);
       }else if(tier>1){
-        scatter(x,y-2,tier,false);
+        scatter(...particleOrigin,w,tier,false);
       }
       const blessing=tier>=3&&count%3===0?special[Math.floor(count/3)%special.length]:null;
-      return {tier,word,geometry,blessing};
+      return {tier,word,geometry,blessing,milestoneVisible:!milestone.hidden};
     }
-    return {hit,clear,impact};
+    return {hit,clear,impact,measure,special};
   })();
 
   function strike(event) {
@@ -20439,13 +20508,35 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     woodfish.queue(stamp,quick,readingMotion.matches?1:speed.pace.tier);
     hitFish(stamp,event.isTrusted,speed);
   }
-  const blessingZones = [{"id":"left-high","xRatio":-0.78,"xJitter":15,"yOffset":-46,"yJitter":9,"rotRangeDeg":[-6.5,-2.0],"scaleRange":[0.85,0.96],"driftXRange":[-16,-8],"riseYRange":[40,52]},{"id":"right-mid","xRatio":0.72,"xJitter":15,"yOffset":-14,"yJitter":9,"rotRangeDeg":[2.0,6.0],"scaleRange":[0.92,1.04],"driftXRange":[8,15],"riseYRange":[38,50]},{"id":"left-low","xRatio":-0.32,"xJitter":14,"yOffset":8,"yJitter":7,"rotRangeDeg":[-4.2,1.2],"scaleRange":[1.02,1.12],"driftXRange":[-9,-2],"riseYRange":[36,46]},{"id":"right-high","xRatio":0.8,"xJitter":15,"yOffset":-50,"yJitter":9,"rotRangeDeg":[2.5,6.8],"scaleRange":[0.84,0.95],"driftXRange":[9,17],"riseYRange":[42,54]},{"id":"right-low","xRatio":0.28,"xJitter":14,"yOffset":-4,"yJitter":8,"rotRangeDeg":[-1.2,4.2],"scaleRange":[1.0,1.1],"driftXRange":[2,9],"riseYRange":[36,46]},{"id":"left-mid","xRatio":-0.7,"xJitter":15,"yOffset":-18,"yJitter":9,"rotRangeDeg":[-6.0,-1.8],"scaleRange":[0.92,1.04],"driftXRange":[-15,-8],"riseYRange":[38,50]}];
-  const blessingRecent = [];
+  const blessingZones = [{"id":"left-high","xRatio":-0.66,"xJitter":10,"yOffset":-46,"yJitter":8,"rotRangeDeg":[-5.2,-1.6],"scaleRange":[0.88,0.96],"driftXRange":[-9,-4],"riseYRange":[36,46]},{"id":"right-high","xRatio":0.66,"xJitter":10,"yOffset":-48,"yJitter":8,"rotRangeDeg":[1.6,5.2],"scaleRange":[0.88,0.96],"driftXRange":[4,9],"riseYRange":[38,48]},{"id":"left-mid","xRatio":-0.74,"xJitter":10,"yOffset":-18,"yJitter":8,"rotRangeDeg":[-5.0,-1.5],"scaleRange":[0.94,1.03],"driftXRange":[-8,-3],"riseYRange":[34,44]},{"id":"right-mid","xRatio":0.74,"xJitter":10,"yOffset":-16,"yJitter":8,"rotRangeDeg":[1.5,5.0],"scaleRange":[0.94,1.03],"driftXRange":[3,8],"riseYRange":[34,44]},{"id":"center-left","xRatio":-0.24,"xJitter":10,"yOffset":-4,"yJitter":7,"rotRangeDeg":[-3.4,1.2],"scaleRange":[1.01,1.08],"driftXRange":[-5,-1],"riseYRange":[32,42]},{"id":"center-right","xRatio":0.24,"xJitter":10,"yOffset":-26,"yJitter":7,"rotRangeDeg":[-1.2,3.4],"scaleRange":[1.0,1.07],"driftXRange":[1,5],"riseYRange":[32,42]}];
+  const blessingRecent = [], blessingZoneUses = new Map();
   const blessingMotions = new WeakMap();
   const blessingMeasurements = new Map();
+  document.fonts?.addEventListener('loadingdone',()=>blessingMeasurements.clear());
+
+  function measureBlessings(viewWidth) {
+    if (blessingMeasurements.has(viewWidth)) return blessingMeasurements.get(viewWidth);
+    const layer=$('fishBlessings');
+    const fragment=document.createDocumentFragment();
+    const words=[...BLESSING_WORDS,...woodfishCombo.special].map(word=>{
+      const node=document.createElement('span');
+      node.className='fish-blessing';
+      node.style.visibility='hidden';
+      node.textContent=word;
+      fragment.append(node);
+      return node;
+    });
+    layer.append(fragment);
+    const sizes=new Map(words.map(node=>[node.textContent,[node.offsetWidth,node.offsetHeight]]));
+    words.forEach(node=>node.remove());
+    blessingMeasurements.clear();
+    blessingMeasurements.set(viewWidth,sizes);
+    return sizes;
+  }
 
   function clearBlessings() {
     blessingRecent.length = 0;
+    blessingZoneUses.clear();
     $('fishBlessings').replaceChildren();
   }
 
@@ -20534,12 +20625,41 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     return false;
   }
 
-  function floatBlessing(combo) {
+  function floatBlessing(combo,sizes) {
     if (combo?.static||reduced) return;
-    const layer=$('fishBlessings'), {w}=camera.bounds(), narrow=w<330;
+    const geometry=combo.geometry, {w,navBottom}=geometry;
+    const layer=$('fishBlessings'), narrow=w<330;
     const activeWords=[...layer.children];
-    if (activeWords.length>=(narrow?4:5)) return;
-    const textOnStage=new Set(activeWords.map(node=>node.textContent));
+    const now=document.timeline.currentTime??performance.now();
+    const recent=blessingZones.filter(zone=>!blessingRecent.includes(zone.id));
+    const {milestoneTop,badgeTop}=geometry;
+    const center=w/2,spread=Math.min(w*.23,86,Math.max(54,w*.34-46));
+    const halfBadge=narrow?103:114;
+    const milestoneFont=Math.max(18,Math.min(24,w*.052));
+    const halfMilestone=milestoneFont*2.5+5;
+    const tallPlaque=Math.max(160,Math.min(182,w*.46))*372/912;
+    const badgeBottom=badgeTop+Math.max(68,tallPlaque*1.06);
+    const awardBox=blessingBox(center-halfMilestone,milestoneTop-5,
+      center+halfMilestone,milestoneTop+milestoneFont*1.2+9,now);
+    const hazards=[
+      blessingBox(center-halfBadge,badgeTop-10,center+halfBadge,badgeBottom,now),
+      blessingBox(center-61,badgeTop+tallPlaque,center+61,badgeTop+tallPlaque+9,now)
+    ];
+    if(combo.milestoneVisible)hazards.push(awardBox);
+    if(combo.word) {
+      // An award can appear during an older word's flight. Retire only the
+      // trajectories that would now cross its live label.
+      for(const word of activeWords) {
+        if(blessingCollision(blessingMotions.get(word),awardBox)) {
+          word.getAnimations().forEach(animation=>animation.cancel());
+          word.remove();
+        }
+      }
+    }
+    const margin=Math.max(36,w*.11)+1;
+    const availableWords=activeWords.filter(node=>node.isConnected);
+    if (availableWords.length>=(narrow?4:5)) return;
+    const textOnStage=new Set(availableWords.map(node=>node.textContent));
     const choices=BLESSING_WORDS.filter(word=>!textOnStage.has(word));
     const word=combo.blessing&&!textOnStage.has(combo.blessing)?combo.blessing:
       choices[Math.floor(Math.random()*choices.length)];
@@ -20548,58 +20668,28 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     node.className='fish-blessing';
     node.dataset.comboTier=String(combo.tier);
     node.textContent=word;
-    const sizeKey=w+':'+word;
-    if (!blessingMeasurements.has(sizeKey)) {
-      node.style.visibility='hidden';
-      layer.append(node);
-      blessingMeasurements.set(sizeKey,[node.offsetWidth,node.offsetHeight]);
-      node.remove();
-      node.style.removeProperty('visibility');
-    }
-    const [width,height]=blessingMeasurements.get(sizeKey);
+    const [width,height]=sizes.get(word);
     if (!width||!height) return;
-    const now=document.timeline.currentTime??performance.now();
-    const live=activeWords.map(node=>blessingMotions.get(node)).filter(Boolean);
-    const recent=blessingZones.filter(zone=>!blessingRecent.includes(zone.id));
-    const bounds=layer.getBoundingClientRect();
-    const navBottom=$('nearNavigation').getBoundingClientRect().bottom-bounds.top;
-    const geometry=combo.geometry;
-    const milestoneTop=geometry.blessingMin-50,badgeTop=milestoneTop-84;
-    const center=w/2,spread=Math.min(w*.36,136,Math.max(68,center-54));
-    const halfBadge=narrow?103:114;
-    const milestoneFont=Math.max(18,Math.min(24,w*.052));
-    const halfMilestone=milestoneFont*2.5+5;
-    const tallPlaque=Math.max(160,Math.min(182,w*.46))*372/912;
-    const badgeBottom=badgeTop+Math.max(68,tallPlaque*1.06);
-    const hazards=[
-      blessingBox(center-halfBadge,badgeTop-10,center+halfBadge,badgeBottom,now),
-      blessingBox(center-halfMilestone,milestoneTop-5,center+halfMilestone,milestoneTop+milestoneFont*1.2+9,now)
-    ];
-    hazards.push(blessingBox(center-61,badgeTop+tallPlaque,center+61,badgeTop+tallPlaque+9,now));
+    const live=availableWords.map(node=>blessingMotions.get(node));
     const maxBottom=Math.min(geometry.panelTop-6,Math.max(geometry.y+23,geometry.blessingTop+55));
     const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
     const order=recent.map(zone=>({zone,order:Math.random()})).sort((a,b)=>a.order-b.order).map(item=>item.zone);
-    let winner,score=-Infinity;
+    let winner,score=-Infinity,fewest=Infinity;
     for(let i=0;i<10;i++){
       const zone=order[i%order.length];
       const anchorX=center+zone.xRatio*spread+blessingValue([-zone.xJitter,zone.xJitter]);
       const anchorY=geometry.blessingTop+zone.yOffset+blessingValue([-zone.yJitter,zone.yJitter]);
       let move=blessingArc(zone,anchorX,anchorY,width,height,now);
-      const minX=Math.max(54,move.halfWidth-move.left+3);
-      const maxX=Math.min(w-54,w-move.halfWidth-move.right-3);
+      const minX=margin+move.halfWidth-move.left;
+      const maxX=w-margin-move.halfWidth-move.right;
+      if(minX>maxX)continue;
       let x=clamp(anchorX,minX,maxX);
       const ceiling=navBottom+3+move.rise+move.halfHeight-height/2;
       const floor=maxBottom-6-move.halfHeight-height/2;
-      const middle=Math.abs(x-center)<58;
-      let minY=Math.max(ceiling,middle?milestoneTop+44:badgeTop+56);
+      let minY=Math.max(ceiling,badgeTop+56);
       const maxY=Math.min(floor,geometry.blessingTop+10);
       if(minY>maxY)continue;
       move=moveBlessing(move,x,clamp(anchorY,minY,maxY));
-      if(!middle&&hazards.some(guard=>blessingCollision(move,guard))){
-        const outward=x<center?minX:maxX;
-        const shifted=moveBlessing(move,outward,move.y);
-        if(!blessingCollision(shifted,hazards[1])){move=shifted;x=outward;}
-      }
       for(const hazard of hazards){
         if(blessingCollision(move,hazard)){
           minY=Math.max(minY,hazard.frames[0].y+hazard.halfHeight+move.rise+move.halfHeight-height/2+1);
@@ -20612,9 +20702,13 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
         const point=blessingPoint(word,now);
         return Math.hypot((move.x-point.x)/96,(move.y+height/2-point.y)/36);
       }));
-      if(!winner||spacing>score){winner=move;score=spacing;}
+      const uses=blessingZoneUses.get(zone.id)??0;
+      if(!winner||uses<fewest||(uses===fewest&&spacing>score)){
+        winner=move;score=spacing;fewest=uses;
+      }
     }
     if (!winner) return;
+    blessingZoneUses.set(winner.zone.id,fewest+1);
     blessingRecent.unshift(winner.zone.id);
     blessingRecent.length=Math.min(2,blessingRecent.length);
     node.dataset.zone=winner.zone.id;
@@ -20629,16 +20723,20 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     animation.finished.then(()=>node.remove(),()=>node.remove());
   }
   function hitFish(stamp,trusted,speed) {
+    const showCombo=trusted&&!document.hidden;
+    const geometry=showCombo?woodfishCombo.measure():null;
+    const sizes=showCombo&&!readingMotion.matches&&!reduced
+      ?measureBlessings(innerWidth):null;
     const unlocked=milestones();
     state.counts.fish++;
     feedback.fish++;
     lastStrikeTime=stamp;
     updateProgress();
     const reached=milestones();
-    const combo=trusted&&!document.hidden?woodfishCombo.hit(stamp,speed.pace.tier):null;
+    const combo=showCombo?woodfishCombo.hit(stamp,speed.pace.tier,geometry):null;
     if(trusted)fishPace.feel(stamp,speed,reached>unlocked,Boolean(combo?.word));
     playEffect('woodfish-strike',speed.pace.gain,speed.pace.rate,()=>active==='fish',true);
-    if(combo)floatBlessing(combo);
+    if(combo)floatBlessing(combo,sizes);
     if(reached>unlocked)toast('达成 '+reached*10+'万 节点，解锁 '+DRAWS_PER_STAGE+' 次挂件抽取');
     persist();
   }
@@ -21596,7 +21694,10 @@ function createWishTree(stage, scene, sheet, navigation) {
     if(which==='draw')preparePaperSound();
     else if(state.soundOn&&which==='fish')audioReady(true);
     setPanel(which);
-    if(which==='fish')revealProgress('fish');
+    if(which==='fish'){
+      if (!readingMotion.matches&&!reduced) measureBlessings(innerWidth);
+      revealProgress('fish');
+    }
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
       const timing={duration:390,easing:'cubic-bezier(.2,.78,.27,1)',fill:'backwards'};
       nearArrival=[['nearNavigation','translateY(calc(-100% - 12px - env(safe-area-inset-top)))'],
@@ -23880,7 +23981,11 @@ function speechAt(stamp,w,h,hidden) {
   bubble.style.setProperty('--tail-tip',(base+slope*9)+'px');
   bubble.style.setProperty('--tail-inner-tip',(base+slope*7)+'px');
 }
+const fishHitTarget=$('tapFish'), activitySheet=$('sheet');
+let fishHitProjection;
 function paint(time,stamp,clean=false,effectOverride) {
+  cam.measure();
+  const fishSheetTop=fishHitTarget.hidden?null:activitySheet.offsetTop;
   now=time;
   for(const [i, x] of savedPositions.entries())nativePatrol[i].x=x;
   savedPositions=[];
@@ -23939,16 +24044,27 @@ function paint(time,stamp,clean=false,effectOverride) {
     if(!patrolVisible)patrolLayer=null;
     patrolCanvas.hidden=!patrolVisible;
   }
-  for (const mark of markers) {
-    const [mx,my]=cam.project(markerPoints[mark.dataset.spot]), half=mark.offsetWidth/2;
-    const edge=Math.min(w/2,half+8);
-    mark.style.left=(scale<=1.14?Math.max(edge,Math.min(w-edge,mx)):mx)+'px';
-    mark.style.top=my+'px';
+  if (!stage.hasAttribute('data-closeup')) {
+    const widths=markers.map(mark=>mark.offsetWidth);
+    for (const [i,mark] of markers.entries()) {
+      const [mx,my]=cam.project(markerPoints[mark.dataset.spot]), half=widths[i]/2;
+      const edge=Math.min(w/2,half+8);
+      mark.style.left=(scale<=1.14?Math.max(edge,Math.min(w-edge,mx)):mx)+'px';
+      mark.style.top=my+'px';
+    }
   }
-  const [fx,fy]=cam.project([457,1319]), [rx,ry]=cam.project([807,1532]);
-  Object.assign($('tapFish').style,{left:fx+'px',top:fy+'px',width:(rx-fx)+'px',height:(ry-fy)+'px'});
-  if(!$('tapFish').hidden&&fy>$('sheet').offsetTop)$('tapFish').style.visibility='hidden';
-  else $('tapFish').style.visibility='';
+  if (fishSheetTop!==null) {
+    const [fx,fy]=cam.project([457,1319]), [rx,ry]=cam.project([807,1532]);
+    const hitStyle=[fx,fy,rx-fx,ry-fy].map(value=>value+'px');
+    const hitProjection=hitStyle.join(' ');
+    if (fishHitProjection!==hitProjection) {
+      fishHitProjection=hitProjection;
+      const [left,top,width,height]=hitStyle;
+      Object.assign(fishHitTarget.style,{left,top,width,height});
+    }
+    const visibility=fy>fishSheetTop?'hidden':'';
+    if (fishHitTarget.style.visibility!==visibility) fishHitTarget.style.visibility=visibility;
+  }
   const history=$('hallLast');
   if(!history.hidden){
     const [hx,hy]=cam.project([206,1044]);
