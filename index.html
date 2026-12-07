@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#e9decb">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="5b1e0cba2b8e"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="23149e1a287f"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -505,15 +505,15 @@ html:not([data-garden-drawn]) #stage { visibility:hidden; }
   background:url("spring-assets/9e1c96ecaa78/plum-tl-bd32c93c149498a2.png") left 10px top 10px/60px auto no-repeat,
              url("spring-assets/9e1c96ecaa78/plum-br-8ae4a9c21461f4de.png") right 10px bottom 10px/60px auto no-repeat;
 }
-#slipCard .draw-ornament {
-  position:absolute;inset:9px;border:1px solid #c4985c85;border-radius:10px;
+#stage #sheet[data-type=draw][data-fortune-result] #slipCard .draw-ornament {
+  position:absolute;inset:9px;border:1px solid rgba(196, 152, 92, .56);border-radius:7px;
   pointer-events:none;z-index:-1;
 }
-.draw-ornament i {position:absolute;width:20px;height:20px;background:url("spring-assets/9e1c96ecaa78/fret-url-3db616e77ca25201.svg") center/contain no-repeat;}
-.draw-ornament i:nth-child(1){top:2px;left:2px;}
-.draw-ornament i:nth-child(2){top:2px;right:2px;transform:rotate(90deg);}
-.draw-ornament i:nth-child(3){bottom:2px;right:2px;transform:rotate(180deg);}
-.draw-ornament i:nth-child(4){bottom:2px;left:2px;transform:rotate(270deg);}
+#stage #sheet[data-type=draw][data-fortune-result] #slipCard .draw-ornament i {position:absolute;width:22px;height:22px;background:url("spring-assets/e96d3fc12d67/fret-corner-concentric-v1-e96d3fc12d673ff1.svg") center/contain no-repeat;}
+#stage #sheet[data-type=draw][data-fortune-result] #slipCard .draw-ornament i:nth-child(1){top:2.5px;left:2.5px;transform:rotate(0deg);}
+#stage #sheet[data-type=draw][data-fortune-result] #slipCard .draw-ornament i:nth-child(2){top:2.5px;right:2.5px;transform:rotate(90deg);}
+#stage #sheet[data-type=draw][data-fortune-result] #slipCard .draw-ornament i:nth-child(3){bottom:2.5px;right:2.5px;transform:rotate(180deg);}
+#stage #sheet[data-type=draw][data-fortune-result] #slipCard .draw-ornament i:nth-child(4){bottom:2.5px;left:2.5px;transform:rotate(270deg);}
 #slipCard .draw-paper {
   --draw-serif:"Source Han Serif SC","Noto Serif SC","Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
 }
@@ -804,12 +804,12 @@ body {background:#e9decb;}
   bottom:var(--wish-keyboard-inset, 0px);
   padding-bottom:calc(22px + var(--wish-safe-bottom));
 }
-#stage #sheet[data-type=draw][data-fortune-result] {bottom:0;padding:0;}
+#stage #sheet[data-type=draw][data-fortune-result] {bottom:0;padding:0;border-radius:17px 17px 0 0;}
 #stage #sheet[data-type=draw][data-fortune-result] #slipCard {
   padding-bottom:calc(20px + var(--garden-safe-bottom));
   background-position:left 10px top 10px, right 10px bottom calc(10px + var(--garden-safe-bottom));
 }
-#stage #slipCard .draw-ornament {bottom:calc(9px + var(--garden-safe-bottom));}
+#stage #sheet[data-type=draw][data-fortune-result] #slipCard .draw-ornament {bottom:calc(9px + var(--garden-safe-bottom));}
 #stage .player-sheet[data-type=draw]:not([data-fortune-result]) {
   bottom:0;
   padding-bottom:calc(16px + var(--garden-safe-bottom));
@@ -3688,10 +3688,7 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
   position:absolute; width:22px; height:22px; border-radius:50%;
   background:radial-gradient(circle,#FFF9EC 2%,#F5C968 31%,#E8B24A00 76%);
 }
-.combo-contact[data-speed="4"] {
-  width:32px; height:32px; background:#FFE1A0;
-  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
-}
+.combo-contact[data-speed="4"] { clip-path:none; }
 .combo-particle { width:7px; height:8px; background:#E8B24A }
 .combo-particle[data-shape="petal"] {
   width:8px; height:11px; border:1px solid #D68080a8;
@@ -3716,43 +3713,79 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
 }
 </style>
 <style id="drawn-combo-style">
+
 #woodfishCombo[data-tier="2"] .combo-badge {
-  --plaque:url("spring-assets/46e8ffb6680c/combo-plaque-tier2-46e8ffb6680ca631.webp");
-  width:clamp(135px,39vw,164px); aspect-ratio:528/148; color:#B23A22;
+  --plaque:url("spring-assets/a64d00f1e372/combo-plaque-tier2-v2-a64d00f1e372a9ca.webp");
+  width:clamp(142px, 41vw, 166px); aspect-ratio:792/257;
+  color:#9B2C16; text-shadow:0 1px 0 rgba(255,252,242,0.85);
 }
+
 #woodfishCombo[data-tier="3"] .combo-badge {
-  --plaque:url("spring-assets/539bae5e73ca/combo-plaque-tier3-539bae5e73ca0e74.webp");
-  width:clamp(153px,45vw,191px); aspect-ratio:568/171; color:#FFF3C8;
+  --plaque:url("spring-assets/f43e1710a717/combo-plaque-tier3-v2-f43e1710a7173c71.webp");
+  width:clamp(154px, 44vw, 178px); aspect-ratio:852/299;
+  color:#FFF6D8; text-shadow:0 1px 3px rgba(108,24,10,0.65), 0 0 8px rgba(255,224,142,0.35);
 }
+
 #woodfishCombo[data-tier="4"] .combo-badge {
-  --plaque:url("spring-assets/8725870c61c6/combo-plaque-tier4-8725870c61c6db9c.webp");
-  width:clamp(167px,50vw,213px); aspect-ratio:608/193; color:#FFF3C8;
+  --plaque:url("spring-assets/cbcc324482a2/combo-plaque-tier4-v2-cbcc324482a242a4.webp");
+  width:clamp(160px, 46vw, 182px); aspect-ratio:912/372;
+  color:#FFF8DF; text-shadow:0 1px 4px rgba(102,14,14,0.72), 0 0 10px rgba(255,224,132,0.52);
 }
+
 #woodfishCombo[data-tier] .combo-badge {
-  display:grid; place-items:center; padding:0 13px; border:0; border-radius:0;
-  background:var(--plaque) center/100% 100% no-repeat; box-shadow:none;
+  box-sizing:border-box; display:grid; place-items:center; height:auto; min-height:0;
+  padding:0 13px; border:0; border-radius:0; box-shadow:none;
+  background:var(--plaque) center/contain no-repeat;
   font-size:clamp(14px,4.2vw,18px); line-height:1.16; white-space:nowrap;
 }
 #woodfishCombo[data-tier] .combo-badge::before,
 #woodfishCombo[data-tier] .combo-badge::after { display:none }
-#woodfishCombo .combo-timer { width:65%; margin-top:2px }
-#woodfishCombo .combo-particle[data-shape="petal"] { --piece:url("spring-assets/e80e92cde58e/combo-particle-petal-e80e92cde58e1c7b.webp"); width:18px; height:18px }
-#woodfishCombo .combo-particle[data-shape="blossom"] { --piece:url("spring-assets/3e2874743cfe/combo-particle-blossom-3e2874743cfe6843.webp"); width:21px; height:21px }
-#woodfishCombo .combo-particle[data-shape="sparkle"] { --piece:url("spring-assets/f5c25898b4b0/combo-particle-sparkle-f5c25898b4b01a7a.webp"); width:19px; height:19px }
-#woodfishCombo .combo-particle[data-shape="koi"] { --piece:url("spring-assets/1b5914ec26e7/combo-particle-koi-1b5914ec26e7d004.webp"); width:24px; height:24px }
-#woodfishCombo .combo-particle[data-shape="cloud"] { --piece:url("spring-assets/d50e03c616de/combo-particle-cloud-d50e03c616defaf0.webp"); width:23px; height:23px }
-#woodfishCombo .combo-particle[data-shape="bell"] { --piece:url("spring-assets/0223278586ab/combo-particle-bell-0223278586abd6db.webp"); width:22px; height:22px }
+
+#woodfishCombo .combo-particle[data-shape="petal"] {
+  --piece:url("spring-assets/28db850b6893/combo-particle-petal-v2-28db850b68937868.webp"); width:19px; height:19px;
+}
+#woodfishCombo .combo-particle[data-shape="blossom"] {
+  --piece:url("spring-assets/9ad1c1e75798/combo-particle-blossom-v2-9ad1c1e7579853c3.webp"); width:22px; height:22px;
+}
+#woodfishCombo .combo-particle[data-shape="sparkle"] {
+  --piece:url("spring-assets/8b900327c215/combo-particle-sparkle-v2-8b900327c2156277.webp"); width:21px; height:21px;
+}
+#woodfishCombo .combo-particle[data-shape="cloud"] {
+  --piece:url("spring-assets/9cc0e4cfd8de/combo-particle-cloud-v2-9cc0e4cfd8de6cfc.webp"); width:25px; height:25px;
+}
+#woodfishCombo .combo-particle[data-shape="koi"] {
+  --piece:url("spring-assets/29296de9bb17/combo-particle-koi-v2-29296de9bb178ce5.webp"); width:26px; height:26px;
+}
+#woodfishCombo .combo-particle[data-shape="bell"] {
+  --piece:url("spring-assets/a0c6a40d1c72/combo-particle-bell-v2-a0c6a40d1c726deb.webp"); width:24px; height:24px;
+}
+
 #woodfishCombo .combo-particle[data-shape] {
   border:0; border-radius:0; background:var(--piece) center/contain no-repeat; clip-path:none;
 }
+
+#woodfishCombo .combo-timer { width:62%; height:4.5px; margin:3px auto 0; border-radius:999px; background:rgba(82,42,18,0.28); border:0.75px solid rgba(240,204,132,0.55); box-shadow:inset 0 1px 2px rgba(48,22,8,0.35), 0 1px 4px rgba(255,238,188,0.45); overflow:hidden; }
+#woodfishCombo .combo-timer i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg, #D98B2B 0%, #F7CE68 58%, #FFF4C9 96%, #FFFFFF 100%); box-shadow:0 0 6px rgba(255,226,138,0.85); transform-origin:left; }
+#woodfishCombo[data-tier='4'] .combo-timer i { background:linear-gradient(90deg, #E35D30 0%, #F6B84C 45%, #FFF2B8 90%, #FFFFFF 100%); box-shadow:0 0 8px rgba(255,212,110,0.95); }
+.combo-ring { width:var(--ring-width); height:calc(var(--ring-width) * .56); border:1.6px solid rgba(242,196,94,0.88); box-shadow:0 0 10px rgba(255,224,136,0.68), 0 0 2px rgba(255,248,220,0.9), inset 0 0 8px rgba(255,243,200,0.58); border-radius:50%; }
+.combo-ring[data-outer] { border:1.25px solid rgba(255,243,200,0.92); box-shadow:0 0 14px rgba(255,226,144,0.55), inset 0 0 6px rgba(255,250,228,0.45); }
+.combo-ring[data-rapid] { border-color:#FFF2BF; box-shadow:0 0 14px rgba(255,214,102,0.92), 0 0 4px #FFF9DE, inset 0 0 8px rgba(255,246,204,0.78); }
+.combo-contact { width:30px; height:30px; border-radius:50%; background:radial-gradient(circle, rgba(255,253,240,0.98) 0%, rgba(255,232,158,0.78) 38%, rgba(242,184,76,0.22) 70%, rgba(242,184,76,0) 100%); box-shadow:0 0 14px rgba(255,228,144,0.72); }
+#woodfishCombo .combo-aura { width:clamp(124px,46vw,202px); height:clamp(86px,34vw,138px); background:radial-gradient(ellipse, rgba(255,247,212,0.18) 0%, rgba(248,205,104,0.48) 46%, rgba(232,160,64,0.18) 68%, rgba(232,160,64,0) 80%); }
+#woodfishCombo[data-tier='2'] .combo-aura { opacity:.22 }
+#woodfishCombo[data-tier='3'] .combo-aura { opacity:.34 }
+#woodfishCombo[data-tier='4'] .combo-aura { opacity:.46 }
+#woodfishCombo .combo-milestone { color:#A92C16; -webkit-text-stroke:3.4px #FFF8E6; paint-order:stroke fill; text-shadow:0 2px 0 rgba(255,246,216,0.95), 0 4px 12px rgba(232,174,72,0.68), 0 0 18px rgba(255,242,196,0.88); }
+#woodfishCombo .combo-milestone { padding-top:3px; }
+
 @media(prefers-reduced-motion:reduce) {
   #woodfishCombo[data-tier] .combo-badge {
     display:block; width:auto; min-width:96px; padding:4px 15px;
     background:#FFF9EC; color:#B23A22; border:1px solid #E8B24A;
-    border-radius:999px; aspect-ratio:auto;
+    border-radius:999px; aspect-ratio:auto; text-shadow:none;
   }
+  #woodfishCombo .combo-timer,#woodfishCombo .combo-aura { display:none }
 }
-
 </style>
 <style id="garden-copy-layout">
 #garden-loader :is(.spring-subtitle, #garden-boot-status, #garden-retry),
@@ -20125,7 +20158,7 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       const panelTop = $('sheet').getBoundingClientRect().top - bounds.top;
       const [fx,fy] = camera.project([657,1305]);
       const badgeTop = clamp(fy-181,navBottom+11,Math.max(navBottom+11,panelTop-205));
-      const milestoneTop = badgeTop+76;
+      const milestoneTop = badgeTop+84;
       root.style.setProperty('--badge-top',badgeTop+'px');
       root.style.setProperty('--milestone-top',milestoneTop+'px');
       root.style.setProperty('--impact-x',fx+'px');
@@ -20222,10 +20255,10 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       flashMotion?.cancel();
       flash.hidden=true;
       milestone.hidden=true;
-      $('fishBlessings').replaceChildren();
+      clearBlessings();
     }
     reducedMotion.addEventListener('change',clear);
-    new ResizeObserver(()=>{if(active==='fish'&&count)layout();}).observe(stage);
+    new ResizeObserver(()=>{if(active==='fish'&&count){clearBlessings();layout();}}).observe(stage);
 
     function impact(tier, dx, dy) {
       if(tier<3||reducedMotion.matches||document.hidden)return;
@@ -20262,9 +20295,9 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
       if(tier>1){
         badgeMotion?.cancel();
         meterMotion?.cancel();
-        const rotation=tier===2?(Math.random()-.5)*6:0;
+        const rotation=tier===2?(Math.random()-.5)*3.4:0;
         badgeMotion=badge.animate([
-          {transform:`translateY(${tier===4?-1.5:0}px) scale(${tier===2?1.24:tier===3?1.12:1.09}) rotate(${rotation}deg)`},
+          {transform:`translateY(${tier===2?-2:-1.5}px) scale(${tier===2?1.10:tier===3?1.08:1.07}) rotate(${rotation}deg)`},
           {transform:'none'}
         ],{duration:185,easing:'cubic-bezier(.12,.71,.38,1)'});
         meterMotion=meter.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],
@@ -20300,40 +20333,194 @@ function springPlayer({camera, canvas, stage, markers, focusPoints, hitBoxes, ti
     woodfish.queue(stamp,quick,readingMotion.matches?1:speed.pace.tier);
     hitFish(stamp,event.isTrusted,speed);
   }
-  function floatBlessing(combo) {
-    if(combo?.static||reduced)return;
-    const layer=$('fishBlessings');
-    const {w}=camera.bounds();
-    const narrow=w<305;
-    const columns=narrow?2:3;
-    const room=combo.geometry.blessingTop-combo.geometry.blessingMin;
-    const slots=columns*(room>=55?2:1);
-    const live=[...layer.children];
-    const used=new Set(live.map(label=>Number(label.dataset.lane)));
-    let lane=0;
-    while(lane<slots&&used.has(lane))lane++;
-    if(lane===slots){
-      lane=Number(live[0].dataset.lane);
-      live[0].remove();
+  const blessingZones = [{"id":"left-high","xRatio":-0.78,"xJitter":15,"yOffset":-46,"yJitter":9,"rotRangeDeg":[-6.5,-2.0],"scaleRange":[0.85,0.96],"driftXRange":[-16,-8],"riseYRange":[40,52]},{"id":"right-mid","xRatio":0.72,"xJitter":15,"yOffset":-14,"yJitter":9,"rotRangeDeg":[2.0,6.0],"scaleRange":[0.92,1.04],"driftXRange":[8,15],"riseYRange":[38,50]},{"id":"left-low","xRatio":-0.32,"xJitter":14,"yOffset":8,"yJitter":7,"rotRangeDeg":[-4.2,1.2],"scaleRange":[1.02,1.12],"driftXRange":[-9,-2],"riseYRange":[36,46]},{"id":"right-high","xRatio":0.8,"xJitter":15,"yOffset":-50,"yJitter":9,"rotRangeDeg":[2.5,6.8],"scaleRange":[0.84,0.95],"driftXRange":[9,17],"riseYRange":[42,54]},{"id":"right-low","xRatio":0.28,"xJitter":14,"yOffset":-4,"yJitter":8,"rotRangeDeg":[-1.2,4.2],"scaleRange":[1.0,1.1],"driftXRange":[2,9],"riseYRange":[36,46]},{"id":"left-mid","xRatio":-0.7,"xJitter":15,"yOffset":-18,"yJitter":9,"rotRangeDeg":[-6.0,-1.8],"scaleRange":[0.92,1.04],"driftXRange":[-15,-8],"riseYRange":[38,50]}];
+  const blessingRecent = [];
+  const blessingMotions = new WeakMap();
+  const blessingMeasurements = new Map();
+
+  function clearBlessings() {
+    blessingRecent.length = 0;
+    $('fishBlessings').replaceChildren();
+  }
+
+  function blessingValue([minimum, maximum]) {
+    return minimum + Math.random() * (maximum - minimum);
+  }
+
+  function blessingPoint(motion, time) {
+    const frames = motion.frames;
+    const index = frames.findIndex(frame => frame.time >= time);
+    if (index === 0) return frames[0];
+    if (index < 0) return frames.at(-1);
+    const from = frames[index-1], to = frames[index];
+    const fraction = (time-from.time)/(to.time-from.time);
+    return {x:from.x+(to.x-from.x)*fraction, y:from.y+(to.y-from.y)*fraction};
+  }
+
+  function blessingInterval(from, to, halfSize) {
+    const delta = to-from;
+    if (!delta) return Math.abs(from)<halfSize ? [0,1] : null;
+    const near = (-halfSize-from)/delta, far = (halfSize-from)/delta;
+    return [Math.max(0,Math.min(near,far)),Math.min(1,Math.max(near,far))];
+  }
+
+  function blessingCollision(a,b) {
+    const start = Math.max(a.frames[0].time,b.frames[0].time);
+    const finish = Math.min(a.frames.at(-1).time,b.frames.at(-1).time);
+    if (start>=finish) return false;
+    const times = [start,finish,...[...a.frames,...b.frames].map(frame=>frame.time)
+      .filter(time=>time>start&&time<finish)].sort((x,y)=>x-y);
+    const halfWidth = a.halfWidth+b.halfWidth, halfHeight = a.halfHeight+b.halfHeight;
+    for (let i=1;i<times.length;i++) {
+      const a0=blessingPoint(a,times[i-1]), a1=blessingPoint(a,times[i]);
+      const b0=blessingPoint(b,times[i-1]), b1=blessingPoint(b,times[i]);
+      const x=blessingInterval(a0.x-b0.x,a1.x-b1.x,halfWidth);
+      if (!x) continue;
+      const y=blessingInterval(a0.y-b0.y,a1.y-b1.y,halfHeight);
+      if (y&&Math.max(x[0],y[0])<Math.min(x[1],y[1])) return true;
     }
+    return false;
+  }
+
+  function blessingBox(left,top,right,bottom,now) {
+    const center={x:(left+right)/2,y:(top+bottom)/2};
+    return {halfWidth:(right-left)/2,halfHeight:(bottom-top)/2,
+      frames:[{...center,time:now},{...center,time:now+940}]};
+  }
+
+  function blessingArc(zone,x,y,width,height,now) {
+    const rotation=blessingValue(zone.rotRangeDeg);
+    const scale=blessingValue(zone.scaleRange);
+    const drift=blessingValue(zone.driftXRange);
+    const rise=blessingValue(zone.riseYRange);
+    const sway=blessingValue([-2.5,2.5]);
+    const duration=blessingValue([740,940]);
+    const peak=scale<.93?.93:1;
+    const poses=[
+      [0,0,6,rotation,scale*.78,0],
+      [.14,drift*.28,-6,rotation*.92,scale*1.09,peak],
+      [.34,drift*.58+sway,-18,rotation*.78,scale,peak],
+      [.72,drift*.88,-rise*.76,rotation*.65,scale*.97,.94*peak],
+      [1,drift,-rise,rotation*.55,scale*.92,0]
+    ];
+    const radians=Math.abs(rotation)*Math.PI/180;
+    const halfWidth=(width+height*Math.sin(radians))*scale*1.09/2+4;
+    const halfHeight=(height+width*Math.sin(radians))*scale*1.09/2+4;
+    const left=Math.min(...poses.map(pose=>pose[1])),right=Math.max(...poses.map(pose=>pose[1]));
+    return {zone,x,y,duration,poses,halfWidth,halfHeight,left,right,rise,
+      frames:poses.map(([step,dx,dy])=>({time:now+step*duration,x:x+dx,y:y+height/2+dy}))};
+  }
+
+  function moveBlessing(motion,x,y) {
+    const dx=x-motion.x,dy=y-motion.y;
+    return {...motion,x,y,frames:motion.frames.map(frame=>({...frame,x:frame.x+dx,y:frame.y+dy}))};
+  }
+
+  function levelBlessings(candidate, others) {
+    if (others.length<2) return false;
+    const start=candidate.frames[0].time,finish=candidate.frames.at(-1).time;
+    for(let time=start+135;time<finish-65;time+=26){
+      const y=blessingPoint(candidate,time).y;
+      const close=others.filter(word=>time>word.frames[0].time+95&&time<word.frames.at(-1).time-55)
+        .map(word=>blessingPoint(word,time).y).filter(value=>Math.abs(value-y)<7);
+      if(close.length>=2) return true;
+    }
+    return false;
+  }
+
+  function floatBlessing(combo) {
+    if (combo?.static||reduced) return;
+    const layer=$('fishBlessings'), {w}=camera.bounds(), narrow=w<330;
+    const activeWords=[...layer.children];
+    if (activeWords.length>=(narrow?4:5)) return;
+    const textOnStage=new Set(activeWords.map(node=>node.textContent));
+    const choices=BLESSING_WORDS.filter(word=>!textOnStage.has(word));
+    const word=combo.blessing&&!textOnStage.has(combo.blessing)?combo.blessing:
+      choices[Math.floor(Math.random()*choices.length)];
+    if (!word) return;
     const node=document.createElement('span');
     node.className='fish-blessing';
-    node.dataset.lane=String(lane);
     node.dataset.comboTier=String(combo.tier);
-    node.textContent=combo.blessing||BLESSING_WORDS[Math.floor(Math.random()*BLESSING_WORDS.length)];
-    const column=narrow?106:w<360?99:110;
-    const center=w/2;
-    const offsets=narrow?[-column/2,column/2]:[0,-column,column];
-    node.style.left=(center+offsets[lane%columns])+'px';
-    node.style.top=(combo.geometry.blessingTop-Math.floor(lane/columns)*43)+'px';
+    node.textContent=word;
+    const sizeKey=w+':'+word;
+    if (!blessingMeasurements.has(sizeKey)) {
+      node.style.visibility='hidden';
+      layer.append(node);
+      blessingMeasurements.set(sizeKey,[node.offsetWidth,node.offsetHeight]);
+      node.remove();
+      node.style.removeProperty('visibility');
+    }
+    const [width,height]=blessingMeasurements.get(sizeKey);
+    if (!width||!height) return;
+    const now=document.timeline.currentTime??performance.now();
+    const live=activeWords.map(node=>blessingMotions.get(node)).filter(Boolean);
+    const recent=blessingZones.filter(zone=>!blessingRecent.includes(zone.id));
+    const bounds=layer.getBoundingClientRect();
+    const navBottom=$('nearNavigation').getBoundingClientRect().bottom-bounds.top;
+    const geometry=combo.geometry;
+    const milestoneTop=geometry.blessingMin-50,badgeTop=milestoneTop-84;
+    const center=w/2,spread=Math.min(w*.36,136,Math.max(68,center-54));
+    const halfBadge=narrow?103:114;
+    const milestoneFont=Math.max(18,Math.min(24,w*.052));
+    const halfMilestone=milestoneFont*2.5+5;
+    const tallPlaque=Math.max(160,Math.min(182,w*.46))*372/912;
+    const badgeBottom=badgeTop+Math.max(68,tallPlaque*1.06);
+    const hazards=[
+      blessingBox(center-halfBadge,badgeTop-10,center+halfBadge,badgeBottom,now),
+      blessingBox(center-halfMilestone,milestoneTop-5,center+halfMilestone,milestoneTop+milestoneFont*1.2+9,now)
+    ];
+    hazards.push(blessingBox(center-61,badgeTop+tallPlaque,center+61,badgeTop+tallPlaque+9,now));
+    const maxBottom=Math.min(geometry.panelTop-6,Math.max(geometry.y+23,geometry.blessingTop+55));
+    const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+    const order=recent.map(zone=>({zone,order:Math.random()})).sort((a,b)=>a.order-b.order).map(item=>item.zone);
+    let winner,score=-Infinity;
+    for(let i=0;i<10;i++){
+      const zone=order[i%order.length];
+      const anchorX=center+zone.xRatio*spread+blessingValue([-zone.xJitter,zone.xJitter]);
+      const anchorY=geometry.blessingTop+zone.yOffset+blessingValue([-zone.yJitter,zone.yJitter]);
+      let move=blessingArc(zone,anchorX,anchorY,width,height,now);
+      const minX=Math.max(54,move.halfWidth-move.left+3);
+      const maxX=Math.min(w-54,w-move.halfWidth-move.right-3);
+      let x=clamp(anchorX,minX,maxX);
+      const ceiling=navBottom+3+move.rise+move.halfHeight-height/2;
+      const floor=maxBottom-6-move.halfHeight-height/2;
+      const middle=Math.abs(x-center)<58;
+      let minY=Math.max(ceiling,middle?milestoneTop+44:badgeTop+56);
+      const maxY=Math.min(floor,geometry.blessingTop+10);
+      if(minY>maxY)continue;
+      move=moveBlessing(move,x,clamp(anchorY,minY,maxY));
+      if(!middle&&hazards.some(guard=>blessingCollision(move,guard))){
+        const outward=x<center?minX:maxX;
+        const shifted=moveBlessing(move,outward,move.y);
+        if(!blessingCollision(shifted,hazards[1])){move=shifted;x=outward;}
+      }
+      for(const hazard of hazards){
+        if(blessingCollision(move,hazard)){
+          minY=Math.max(minY,hazard.frames[0].y+hazard.halfHeight+move.rise+move.halfHeight-height/2+1);
+          if(minY<=maxY) move=moveBlessing(move,x,minY);
+        }
+      }
+      if(minY>maxY||hazards.some(guard=>blessingCollision(move,guard)))continue;
+      if(live.some(word=>blessingCollision(move,word))||levelBlessings(move,live))continue;
+      const spacing=Math.min(...live.map(word=>{
+        const point=blessingPoint(word,now);
+        return Math.hypot((move.x-point.x)/96,(move.y+height/2-point.y)/36);
+      }));
+      if(!winner||spacing>score){winner=move;score=spacing;}
+    }
+    if (!winner) return;
+    blessingRecent.unshift(winner.zone.id);
+    blessingRecent.length=Math.min(2,blessingRecent.length);
+    node.dataset.zone=winner.zone.id;
+    node.style.left=winner.x+'px';
+    node.style.top=winner.y+'px';
     layer.append(node);
-    node.animate([
-      {transform:'translate(-50%, 3px) scale('+(combo.tier>1?.85:.94)+')',opacity:.72},
-      {transform:'translate(-50%, -5px) scale('+(combo.tier>1?1.08:1.04)+')',opacity:1,offset:.13},
-      {transform:'translate(-50%, -9px) scale(1)',opacity:1,offset:.30},
-      {transform:'translate(-50%, -20px) scale(1)',opacity:1,offset:.70},
-      {transform:'translate(-50%, -28px) scale(1)',opacity:0}
-    ],{duration:narrow?624:720,easing:'ease-out'}).finished.then(()=>node.remove(),()=>node.remove());
+    blessingMotions.set(node,winner);
+    const animation=node.animate(winner.poses.map(([offset,x,y,rotate,scale,opacity])=>({
+      offset,transform:`translate(-50%, ${y}px) translateX(${x}px) rotate(${rotate}deg) scale(${scale})`,opacity
+    })),{duration:winner.duration,easing:'linear'});
+    animation.startTime=now;
+    animation.finished.then(()=>node.remove(),()=>node.remove());
   }
   function hitFish(stamp,trusted,speed) {
     const unlocked=milestones();
@@ -23316,7 +23503,7 @@ const cam = springCamera(stage);
 const timings = JSON.parse($('scene-timing').textContent);
 const patrolCanvas = $('patrol-layer');
 let fortuneArt=null;
-const illustratedCombo={"combo-plaque-tier2":"spring-assets/46e8ffb6680c/combo-plaque-tier2-46e8ffb6680ca631.webp","combo-plaque-tier3":"spring-assets/539bae5e73ca/combo-plaque-tier3-539bae5e73ca0e74.webp","combo-plaque-tier4":"spring-assets/8725870c61c6/combo-plaque-tier4-8725870c61c6db9c.webp","combo-particle-petal":"spring-assets/e80e92cde58e/combo-particle-petal-e80e92cde58e1c7b.webp","combo-particle-blossom":"spring-assets/3e2874743cfe/combo-particle-blossom-3e2874743cfe6843.webp","combo-particle-sparkle":"spring-assets/f5c25898b4b0/combo-particle-sparkle-f5c25898b4b01a7a.webp","combo-particle-koi":"spring-assets/1b5914ec26e7/combo-particle-koi-1b5914ec26e7d004.webp","combo-particle-cloud":"spring-assets/d50e03c616de/combo-particle-cloud-d50e03c616defaf0.webp","combo-particle-bell":"spring-assets/0223278586ab/combo-particle-bell-0223278586abd6db.webp"};
+const illustratedCombo={"combo-plaque-tier2":"spring-assets/a64d00f1e372/combo-plaque-tier2-v2-a64d00f1e372a9ca.webp","combo-plaque-tier3":"spring-assets/f43e1710a717/combo-plaque-tier3-v2-f43e1710a7173c71.webp","combo-plaque-tier4":"spring-assets/cbcc324482a2/combo-plaque-tier4-v2-cbcc324482a242a4.webp","combo-particle-petal":"spring-assets/28db850b6893/combo-particle-petal-v2-28db850b68937868.webp","combo-particle-blossom":"spring-assets/9ad1c1e75798/combo-particle-blossom-v2-9ad1c1e7579853c3.webp","combo-particle-sparkle":"spring-assets/8b900327c215/combo-particle-sparkle-v2-8b900327c2156277.webp","combo-particle-cloud":"spring-assets/9cc0e4cfd8de/combo-particle-cloud-v2-9cc0e4cfd8de6cfc.webp","combo-particle-koi":"spring-assets/29296de9bb17/combo-particle-koi-v2-29296de9bb178ce5.webp","combo-particle-bell":"spring-assets/a0c6a40d1c72/combo-particle-bell-v2-a0c6a40d1c726deb.webp"};
 const illustratedComboImages=[];
 async function preloadIllustratedCombo() {
   await Promise.all(Object.values(illustratedCombo).map(async url=>{
