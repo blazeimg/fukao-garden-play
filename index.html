@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#e9decb">
 <title>海绵大观园 · 春庭</title>
 <link rel="preload" as="fetch" crossorigin="anonymous" href="spring-assets/9e1c96ecaa78/fortune-fold-d7d72a676c0f90d6.riv">
-<meta name="garden-version" content="89c767b27147"><style>html { background:#f5eddf; }
+<meta name="garden-version" content="603843f91fca"><style>html { background:#f5eddf; }
 body { margin:0; }
 #garden-loader {
   position:fixed;
@@ -620,6 +620,52 @@ html:not([data-garden-drawn]) #stage { visibility:hidden; }
 }
 #wishTreeScene > canvas {position:absolute; inset:0; width:100%; height:100%;}
 .tree-silk-plane {position:absolute;inset:0 auto auto 0;transform-origin:0 0;}
+/* These positions are in the 1024 × 1536 painting, projected by the tree plane. */
+.tree-sachets {
+  position:absolute;
+  inset:0 auto auto 0;
+  width:1000px;
+  height:1500px;
+  z-index:1;
+  pointer-events:none;
+  user-select:none;
+}
+.tree-sachet {
+  position:absolute;
+  display:block;
+  width:7.421875%;
+  height:auto;
+  transform-origin:50% 6%;
+  transform:rotate(var(--rest));
+  filter:drop-shadow(1px 2.5px 3px rgba(52,32,18,.28));
+}
+.tree-sachet-red {
+  left:18.75%;
+  top:4.1666666667%;
+  --rest:-1.8deg;
+  --from:-2.2deg;
+  --to:1.4deg;
+  --sway-time:5.2s;
+  --sway-delay:0s;
+}
+.tree-sachet-indigo {
+  left:90.625%;
+  top:44.53125%;
+  --rest:0deg;
+  --from:-1.4deg;
+  --to:2.2deg;
+  --sway-time:5.8s;
+  --sway-delay:-1.7s;
+}
+@keyframes tree-sachet-sway {
+  from {transform:rotate(var(--from));}
+  to {transform:rotate(var(--to));}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #wishTreeScene.is-visible .tree-sachet {
+    animation:tree-sachet-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
+  }
+}
 
 #hallWishes {position:absolute;top:0;left:0;width:863px;height:1823px;overflow:hidden;pointer-events:none;transform-origin:0 0;}
 .branch-wish {position:absolute;display:block;transform:translateX(-50%);pointer-events:none;--silk-red:#dc5936;}
@@ -3923,7 +3969,7 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
 <canvas id="fortune-art" aria-hidden="true"></canvas>
 <canvas id="patrol-layer" aria-hidden="true" hidden></canvas>
   <div id="scene-focus" aria-hidden="true"></div>
-  <div id="wishTreeScene" data-src="spring-assets/9e1c96ecaa78/wish-canopy-3948b5b7de569b4c.webp" style="--tree-paint:url('spring-assets/9e1c96ecaa78/wish-canopy-3948b5b7de569b4c.webp')" aria-hidden="true">
+  <div id="wishTreeScene" data-src="spring-assets/4cab7d0b706b/wish-canopy-sachets-clean-4cab7d0b706b0bd3.webp" style="--tree-paint:url('spring-assets/4cab7d0b706b/wish-canopy-sachets-clean-4cab7d0b706b0bd3.webp')" aria-hidden="true">
     <canvas></canvas><div class="tree-silk-plane"><i class="canopy-leaves" style="left:240px;top:62px;width:414px;height:160px;
           background-position:-240px -62px;--lag:0s"></i><i class="canopy-leaves" style="left:32px;top:219px;width:171px;height:153px;
           background-position:-32px -219px;--lag:-1.1s"></i><i class="canopy-leaves" style="left:385px;top:240px;width:294px;height:174px;
@@ -3931,7 +3977,7 @@ button[aria-disabled=true] .button-touch-bounds {pointer-events:none;}
           background-position:-51px -402px;--lag:-1.6s"></i><i class="canopy-leaves" style="left:298px;top:572px;width:217px;height:116px;
           background-position:-298px -572px;--lag:-0.95s"></i><i class="canopy-leaves" style="left:306px;top:832px;width:204px;height:122px;
           background-position:-306px -832px;--lag:-0.35s"></i><i class="canopy-leaves" style="left:670px;top:790px;width:302px;height:132px;
-          background-position:-670px -790px;--lag:-1.9s"></i><i class="courtyard-mist"></i><i class="courtyard-leaf" data-sources="spring-assets/9e1c96ecaa78/spring-leaf-single-93b76a1dc5e1e689.webp spring-assets/9e1c96ecaa78/spring-leaf-twin-a8daac05fc424a2d.webp spring-assets/9e1c96ecaa78/spring-petal-pink-4ef483cce5116b6c.webp spring-assets/9e1c96ecaa78/spring-blossom-full-3654bf0dbf376005.webp" style="left:876px;top:1232px;--size:15px;--fall:137px;--drift:52px;--cycle:11s;--lag:-3.8s"><img src="spring-assets/9e1c96ecaa78/spring-petal-pink-4ef483cce5116b6c.webp" alt=""></i><i class="courtyard-leaf" data-sources="spring-assets/9e1c96ecaa78/spring-leaf-single-93b76a1dc5e1e689.webp spring-assets/9e1c96ecaa78/spring-leaf-twin-a8daac05fc424a2d.webp spring-assets/9e1c96ecaa78/spring-petal-pink-4ef483cce5116b6c.webp spring-assets/9e1c96ecaa78/spring-blossom-full-3654bf0dbf376005.webp" style="left:719px;top:1283px;--size:16px;--fall:150px;--drift:-43px;--cycle:13s;--lag:-9.7s"><img src="spring-assets/9e1c96ecaa78/spring-blossom-full-3654bf0dbf376005.webp" alt=""></i><i class="courtyard-leaf" data-sources="spring-assets/9e1c96ecaa78/spring-leaf-single-93b76a1dc5e1e689.webp spring-assets/9e1c96ecaa78/spring-leaf-twin-a8daac05fc424a2d.webp spring-assets/9e1c96ecaa78/spring-petal-pink-4ef483cce5116b6c.webp spring-assets/9e1c96ecaa78/spring-blossom-full-3654bf0dbf376005.webp" style="left:503px;top:1377px;--size:18px;--fall:171px;--drift:62px;--cycle:15s;--lag:-1.4s"><img src="spring-assets/9e1c96ecaa78/spring-leaf-single-93b76a1dc5e1e689.webp" alt=""></i><img class="canopy-light" src="spring-assets/9e1c96ecaa78/canopy-sunflecks-c8b00b5d02f699d5.webp" alt=""><div class="canopy-offerings"><svg class="branch-wish airy-silk"  data-depth="far" data-ornament="silk" aria-hidden="true"
+          background-position:-670px -790px;--lag:-1.9s"></i><i class="courtyard-mist"></i><i class="courtyard-leaf" data-sources="spring-assets/9e1c96ecaa78/spring-leaf-single-93b76a1dc5e1e689.webp spring-assets/9e1c96ecaa78/spring-leaf-twin-a8daac05fc424a2d.webp spring-assets/9e1c96ecaa78/spring-petal-pink-4ef483cce5116b6c.webp spring-assets/9e1c96ecaa78/spring-blossom-full-3654bf0dbf376005.webp" style="left:876px;top:1232px;--size:15px;--fall:137px;--drift:52px;--cycle:11s;--lag:-3.8s"><img src="spring-assets/9e1c96ecaa78/spring-petal-pink-4ef483cce5116b6c.webp" alt=""></i><i class="courtyard-leaf" data-sources="spring-assets/9e1c96ecaa78/spring-leaf-single-93b76a1dc5e1e689.webp spring-assets/9e1c96ecaa78/spring-leaf-twin-a8daac05fc424a2d.webp spring-assets/9e1c96ecaa78/spring-petal-pink-4ef483cce5116b6c.webp spring-assets/9e1c96ecaa78/spring-blossom-full-3654bf0dbf376005.webp" style="left:719px;top:1283px;--size:16px;--fall:150px;--drift:-43px;--cycle:13s;--lag:-9.7s"><img src="spring-assets/9e1c96ecaa78/spring-blossom-full-3654bf0dbf376005.webp" alt=""></i><i class="courtyard-leaf" data-sources="spring-assets/9e1c96ecaa78/spring-leaf-single-93b76a1dc5e1e689.webp spring-assets/9e1c96ecaa78/spring-leaf-twin-a8daac05fc424a2d.webp spring-assets/9e1c96ecaa78/spring-petal-pink-4ef483cce5116b6c.webp spring-assets/9e1c96ecaa78/spring-blossom-full-3654bf0dbf376005.webp" style="left:503px;top:1377px;--size:18px;--fall:171px;--drift:62px;--cycle:15s;--lag:-1.4s"><img src="spring-assets/9e1c96ecaa78/spring-leaf-single-93b76a1dc5e1e689.webp" alt=""></i><img class="canopy-light" src="spring-assets/9e1c96ecaa78/canopy-sunflecks-c8b00b5d02f699d5.webp" alt=""><div class="tree-sachets" aria-hidden="true"><img class="tree-sachet tree-sachet-red" src="spring-assets/d536b762351b/sachet-jinbang-red-tree-v3-d536b762351b1088.webp" width="320" height="433" alt="" draggable="false" loading="lazy"><img class="tree-sachet tree-sachet-indigo" src="spring-assets/3e3a448d258b/sachet-xinliyoudi-indigo-tree-v3-3e3a448d258bf2e4.webp" width="320" height="433" alt="" draggable="false" loading="lazy"></div><div class="canopy-offerings"><svg class="branch-wish airy-silk"  data-depth="far" data-ornament="silk" aria-hidden="true"
       style="left:182px;top:164px;width:76.96000000000001px;height:148px;--period:4.40s;--phase:0.00s;--lean:0.00deg"
       viewBox="-26 0 52 100" overflow="visible"><g class="pendulum"><image href="spring-assets/9e1c96ecaa78/wish-silk-airy-c6ae151e2dbe0d44.webp" x="-14.782608695652174" width="29.565217391304348" height="100"/></g></svg><svg class="branch-wish wish-plaque"  data-depth="far" data-ornament="plaque" aria-hidden="true"
       style="left:224px;top:182px;width:63.440000000000005px;height:122px;--period:4.68s;--phase:-1.13s;--lean:1.68deg"
@@ -21415,22 +21461,42 @@ function createWishTree(stage, scene, sheet, navigation) {
     // This is a painted reverse angle, in its own perspective. The same
     // uniform projection places the trunk, branch ties and cat in screen space.
     const worldWidth = 1000, worldHeight = worldWidth * ih / iw;
-    const scale = Math.max(w / worldWidth, bottom / worldHeight);
+    const fitWidth = w / worldWidth;
+    const coverScale = Math.max(fitWidth, bottom / worldHeight);
+    const toWorld = worldWidth / iw;
+    // Keep the left bag clear of the return button and reserve the right bag's
+    // outer edge during its full rotation, including its soft shadow.
+    const leftSachet = 192 * toWorld, rightSachet = 1017 * toWorld;
+    const back = navigation.firstElementChild;
+    const leftMargin = Math.min(navigation.offsetLeft + back.offsetLeft + back.offsetWidth + 3,
+                                leftSachet * fitWidth);
+    const rightMargin = Math.min(5, (worldWidth - rightSachet) * fitWidth);
+    const fitSachets = (w - leftMargin - rightMargin) / (rightSachet - leftSachet);
+    const scale = Math.max(fitWidth, Math.min(coverScale, fitSachets));
     const dw = worldWidth * scale, dh = worldHeight * scale;
-    const x = (w - dw) / 2;
-    const y = Math.min(0, (bottom - dh) * .40);
+    const x = Math.max(w - dw, leftMargin - leftSachet * scale,
+                      Math.min((w - dw) / 2, w - rightMargin - rightSachet * scale));
+    const y = Math.max(Math.min(0, (bottom - dh) * .40), Math.min(0, 8 - 64 * toWorld * scale));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(canvas.width/w, 0, 0, canvas.height/h, 0, 0);
     ctx.drawImage(painting, x, y, dw, dh);
-    const lowerEdge = y + dh;
+    let lowerEdge = y + dh;
+    if (bottom - lowerEdge > 24) {
+      // On unusually tall screens the shared canopy must stay wide enough
+      // for both cords to fit. Extend the foreground below the branch art.
+      const ground = 1200;
+      const groundTop = y + ground * dh / ih;
+      ctx.drawImage(painting, 0, ground, iw, ih - ground, x, groundTop, dw, bottom - groundTop);
+      lowerEdge = bottom;
+    }
     if (lowerEdge < h) {
       // Continue the foreground below the sheet during transitions and safe-area changes.
       ctx.save();
       ctx.translate(0, 2*lowerEdge);
       ctx.scale(1,-1);
-      ctx.drawImage(painting, x, y, dw, dh);
+      ctx.drawImage(painting, x, lowerEdge - dh, dw, dh);
       ctx.restore();
     }
     plane.style.setProperty('--clear-top', ((top-y)/scale)+'px');
