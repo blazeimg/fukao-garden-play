@@ -25393,7 +25393,7 @@ function createWishTree(stage, scene, sheet, navigation) {
 
   async function makeSharePosterV2(slip, frame, forExport = false) {
     const [frameImg, footerBgImg, rimImg, titleImg, ornImg] = await sharePosterAssets.loadFrame(frame);
-    const W = 900, H = forExport ? 1712 : 1560, IMG_TOP = -18;
+    const W = 900, H = forExport ? 1692 : 1560, IMG_TOP = -18;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -25545,42 +25545,63 @@ function createWishTree(stage, scene, sheet, navigation) {
       ctx.drawImage(rimImg, W / 2 - 71, rimTop, 142, 61);
     }
 
-    // 6. Seamless Integrated Minimalist Footer (Image #3 Spirit · ONLY rendered on export!)
-    //    NO outer box! Tightened spacing directly below Omamori scallop (y=1468 -> footer centered at y=1586)!
-    //    NO left red cap pushing line 1 -> ALL 3 LINES strictly 0.0px flush-left aligned at leftX = 68px!
+    // 6. Scheme C: No-QR Minimalist Eyebrow Pyramid Footer (ONLY rendered on export!)
+    //    Row 1: Airy gold-line eyebrow 「— ◆ 2026 赴考接好运 ◆ —」
+    //    Row 2: Grand centered vector brush calligraphy 「海绵上岸办事处」 + vertical 「上岸」 seal
+    //    Row 3: Centered App guide 「打开海绵App，[下拉首页]，探索更多好运加持」 with optical comma kerning
     if (forExport) {
-      const qrSize = 182;
-      const midY = 1588; // Tightly integrated (~28px clearance below Omamori scallop at 1468, ~33px bottom breathing room!)
-      const ornW = 26, ornH = 182;
-      const rightOrnX = 834 - ornW;
-      const qrX = rightOrnX - 6 - qrSize;
-      const leftOrnX = qrX - 6 - ornW;
-      const qrY = Math.round(midY - qrSize / 2);
+      const measureTracked = (str, tr) => {
+        const chars = Array.from(str);
+        return chars.reduce((a, ch) => a + ctx.measureText(ch).width, 0) + Math.max(0, chars.length - 1) * tr;
+      };
 
-      // 6a. Bilateral delicate vertical 「吉」 filigree columns flanking QR (Ref Image #3)
-      if (ornImg) {
-        ctx.save();
-        ctx.globalAlpha = 0.88;
-        ctx.drawImage(ornImg, leftOrnX, qrY, ornW, ornH);
-        ctx.drawImage(ornImg, rightOrnX, qrY, ornW, ornH);
-        ctx.restore();
-      }
-      drawShareQRCode(ctx, qrX, qrY, qrSize, isHid);
+      // Row 1: Airy eyebrow 「— ◆ 2026 赴考接好运 ◆ —」
+      const row1Y = 1510;
+      ctx.save();
+      ctx.font = '700 22px ' + sans;
+      const ebText = '2026 赴考接好运';
+      const ebTracking = 4.2;
+      const ebW = measureTracked(ebText, ebTracking);
+      ctx.fillStyle = isHid ? '#263F5E' : '#8E1E10';
+      drawTrackedCenteredText(ctx, ebText, W / 2, row1Y, ebTracking);
 
-      // 6b. Left 3-line strictly flush-left editorial lockup (leftX = 68px, rightLimit = leftOrnX - 24)
-      const leftX = 68;
-      const rightLimitX = leftOrnX - 22;
+      const wingLen = 104, wingGap = 22;
+      const lEnd = W / 2 - ebW / 2 - wingGap, lStart = lEnd - wingLen;
+      const rStart = W / 2 + ebW / 2 + wingGap, rEnd = rStart + wingLen;
+      const lgL = ctx.createLinearGradient(lStart, 0, lEnd, 0);
+      lgL.addColorStop(0, 'rgba(182, 134, 76, 0.04)');
+      lgL.addColorStop(1, 'rgba(182, 134, 76, 0.72)');
+      ctx.fillStyle = lgL;
+      ctx.fillRect(lStart, row1Y - 0.75, wingLen, 1.5);
 
-      // Row 1: Grand vector brush calligraphy 「海绵上岸办事处」 (AlimamaDongFangDaKai) + vertical 「上岸」 seal!
-      const [tw, th] = SHARE_POSTER_TITLE_DIM;
-      const row1CenterY = midY - 56;
+      const lgR = ctx.createLinearGradient(rStart, 0, rEnd, 0);
+      lgR.addColorStop(0, 'rgba(182, 134, 76, 0.72)');
+      lgR.addColorStop(1, 'rgba(182, 134, 76, 0.04)');
+      ctx.fillStyle = lgR;
+      ctx.fillRect(rStart, row1Y - 0.75, wingLen, 1.5);
+
+      ctx.fillStyle = isHid ? '#BE9448' : '#C28240';
+      ctx.font = '700 10px ' + serif;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('◆', lEnd + 6, row1Y + 0.5);
+      ctx.fillText('◆', rStart - 6, row1Y + 0.5);
+      ctx.restore();
+
+      // Row 2: Grander centered vector brush calligraphy 「海绵上岸办事处」 + vertical 「上岸」 seal
+      const [tw0, th0] = SHARE_POSTER_TITLE_DIM;
+      const scale = 1.12;
+      const tw = tw0 * scale, th = th0 * scale;
+      const sealW = 38, sealH = 50, sealGap = 15;
+      const grpW = tw + sealGap + sealW;
+      const startX = (W - grpW) / 2;
+      const row2Y = 1574;
       if (titleImg) {
-        ctx.drawImage(titleImg, leftX - 2, row1CenterY - th / 2, tw, th);
+        ctx.drawImage(titleImg, startX, row2Y - th / 2, tw, th);
       }
 
-      const sealW = 35, sealH = 46;
-      const sealX = leftX + tw + 14;
-      const sealY = row1CenterY - sealH / 2 - 1;
+      const sealX = startX + tw + sealGap;
+      const sealY = row2Y - sealH / 2 - 1;
       ctx.save();
       ctx.shadowColor = 'rgba(96, 24, 12, 0.16)';
       ctx.shadowBlur = 5;
@@ -25600,85 +25621,49 @@ function createWishTree(stage, scene, sheet, navigation) {
       ctx.lineWidth = 0.85;
       ctx.stroke();
       ctx.fillStyle = '#FFF7E4';
-      ctx.font = '700 15px ' + serif;
+      ctx.font = '700 16px ' + serif;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('上', sealX + sealW / 2, sealY + 13.5);
-      ctx.fillText('岸', sealX + sealW / 2, sealY + 32.5);
+      ctx.fillText('上', sealX + sealW / 2, sealY + sealH * 0.295);
+      ctx.fillText('岸', sealX + sealW / 2, sealY + sealH * 0.705);
       ctx.restore();
 
-      // Row 2: Embossed ivory-gold plaque 「| 2026 赴考接好运 |」 flush-left at leftX + trailing delicate hairline!
-      const row2Y = midY + 8;
-      ctx.save();
-      ctx.font = '700 22px ' + sans;
-      const tagText = '2026 赴考接好运';
-      const tagTracking = 2.2;
-      const tagChars = Array.from(tagText);
-      const tagTextW = tagChars.reduce((a, ch) => a + ctx.measureText(ch).width, 0) + (tagChars.length - 1) * tagTracking;
-      const tagPadX = 20, tagH = 38;
-      const tagW = tagTextW + tagPadX * 2;
+      // Row 3: Centered App guide 「打开海绵App，[下拉首页]，探索更多好运加持」
+      const row3Y = 1642;
+      const fontSize = 21.5;
+      const preText = '打开海绵App，';
+      const hiText = '下拉首页';
+      const postText = '，探索更多好运加持';
+      const tr = 0.5;
+      const trimAfterPreComma = -7;
+      const gapAfterPill = 3;
+      const pillPad = 7;
 
       ctx.save();
-      ctx.shadowColor = 'rgba(126, 74, 24, 0.13)';
-      ctx.shadowBlur = 7;
-      ctx.shadowOffsetY = 2;
-      const pg = ctx.createLinearGradient(0, row2Y - tagH / 2, 0, row2Y + tagH / 2);
-      pg.addColorStop(0, '#FCF2DC');
-      pg.addColorStop(1, '#F1DCC0');
-      drawRoundedRectPath(ctx, leftX, row2Y - tagH / 2, tagW, tagH, 7);
-      ctx.fillStyle = pg;
-      ctx.fill();
-      ctx.restore();
+      ctx.font = '500 ' + fontSize + 'px ' + sans;
+      const wPre = measureTracked(preText, tr);
+      const wPost = measureTracked(postText, tr);
+      ctx.font = '700 ' + fontSize + 'px ' + sans;
+      const wHi = measureTracked(hiText, tr);
+      const totalW = wPre + trimAfterPreComma + (wHi + pillPad * 2) + gapAfterPill + wPost;
+      let cx = W / 2 - totalW / 2;
 
-      drawRoundedRectPath(ctx, leftX, row2Y - tagH / 2, tagW, tagH, 7);
-      ctx.strokeStyle = isHid ? '#C89F58' : '#CFA060';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      // Subtle top inner highlight
-      drawRoundedRectPath(ctx, leftX + 2, row2Y - tagH / 2 + 2, tagW - 4, tagH - 4, 5.5);
-      ctx.strokeStyle = 'rgba(255, 252, 242, 0.72)';
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-      // Left & right classical ticks
-      ctx.fillStyle = isHid ? 'rgba(182, 136, 60, 0.72)' : 'rgba(182, 124, 52, 0.68)';
-      ctx.fillRect(leftX + 9, row2Y - 7, 2.2, 14);
-      ctx.fillRect(leftX + tagW - 11.2, row2Y - 7, 2.2, 14);
-
-      ctx.fillStyle = isHid ? '#1B3049' : '#821309';
-      drawTrackedLeftText(ctx, tagText, leftX + tagPadX, row2Y + 0.5, tagTracking);
-
-      // Trailing fine antique-gold hairline to left filigree column
-      const lineStart = leftX + tagW + 16;
-      if (rightLimitX - lineStart > 20) {
-        const lg = ctx.createLinearGradient(lineStart, 0, rightLimitX, 0);
-        lg.addColorStop(0, 'rgba(190, 140, 74, 0.62)');
-        lg.addColorStop(1, 'rgba(190, 140, 74, 0.08)');
-        ctx.fillStyle = lg;
-        ctx.fillRect(lineStart, row2Y - 0.75, rightLimitX - lineStart, 1.5);
-      }
-      ctx.restore();
-
-      // Row 3: Clean flush-left CTA line 「长按接住这份 [1.8% 锦鲤喜气] · 测你的隐藏签」
-      const row3Y = midY + 66;
-      ctx.save();
-      let cx = leftX;
-      ctx.font = '500 22px ' + sans;
+      ctx.font = '500 ' + fontSize + 'px ' + sans;
       ctx.fillStyle = '#3B2012';
-      cx = drawTrackedLeftText(ctx, '长按接住这份 ', cx, row3Y, 0.4);
+      cx = drawTrackedLeftText(ctx, preText, cx, row3Y, tr) + trimAfterPreComma;
 
-      const hiText = '1.8% 锦鲤喜气';
-      ctx.font = '700 22px ' + sans;
-      const hiChars = Array.from(hiText);
-      const hiW = hiChars.reduce((a, ch) => a + ctx.measureText(ch).width, 0) + (hiChars.length - 1) * 0.4;
-      drawRoundedRectPath(ctx, cx - 5, row3Y - 15, hiW + 10, 30, 6);
+      const pillH = Math.round(fontSize * 1.38);
+      drawRoundedRectPath(ctx, cx, row3Y - pillH / 2, wHi + pillPad * 2, pillH, 6);
       ctx.fillStyle = isHid ? 'rgba(226, 182, 92, 0.28)' : 'rgba(196, 48, 28, 0.12)';
       ctx.fill();
+      ctx.font = '700 ' + fontSize + 'px ' + sans;
       ctx.fillStyle = isHid ? '#8A500E' : '#B42517';
-      cx = drawTrackedLeftText(ctx, hiText, cx, row3Y, 0.4) + 5;
+      drawTrackedLeftText(ctx, hiText, cx + pillPad, row3Y, tr);
+      cx += wHi + pillPad * 2 + gapAfterPill;
 
-      ctx.font = '500 22px ' + sans;
+      ctx.font = '500 ' + fontSize + 'px ' + sans;
       ctx.fillStyle = '#3B2012';
-      drawTrackedLeftText(ctx, ' · 测你的隐藏签', cx, row3Y, 0.4);
+      drawTrackedLeftText(ctx, postText, cx, row3Y, tr);
       ctx.restore();
     }
 
