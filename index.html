@@ -28972,7 +28972,7 @@ function paint(time,stamp,clean=false,effectOverride) {
   cam.measure();
   const fishSheetTop=fishHitTarget.hidden?null:activitySheet.offsetTop;
   now=time;
-  for(const [i, x] of savedPositions.entries())nativePatrol[i].x=x;
+  for(const [i, x] of savedPositions.entries())if(nativePatrol[i])nativePatrol[i].x=x;
   savedPositions=[];
   if(nativeCounter)nativeCounter.x=counterPosition;
   applyScene(time,stamp,clean,effectOverride);
@@ -28992,10 +28992,11 @@ function paint(time,stamp,clean=false,effectOverride) {
   renderer.align(rt.Fit.contain,rt.Alignment.center,{
     minX:x*ratio,minY:y*ratio,maxX:(x+sceneWidth*fit*scale)*ratio,maxY:(y+sceneHeight*fit*scale)*ratio
   },board.bounds);
-  if(patrolLayer){
-    savedPositions=nativePatrol.map(part=>part.x);
-    for(const part of nativePatrol)part.x=-4096;
-    if(nativeCounter)nativeCounter.x=-4096;
+  // Permanently keep deprecated v1 Rive examinees hidden even while patrol loads, fails, or recovers WebGL context
+  if(nativePatrol.length){
+    savedPositions=nativePatrol.map(part=>part?part.x:0);
+    for(const part of nativePatrol)if(part)part.x=-4096;
+    if(patrolLayer && patrolVisible && nativeCounter)nativeCounter.x=-4096;
     board.advance(0);
   }
   const stickX=counterProps.stick.x;
@@ -29021,11 +29022,20 @@ function paint(time,stamp,clean=false,effectOverride) {
   if(patrolLayer){
     try {patrolVisible=patrolLayer.draw(cam,time,{width:cw,height:ch},clean,counterPoses);}
     catch(error){
-      console.warn('巡游图层已恢复为原场景',error);
+      console.warn('巡游图层渲染异常，等待重建恢复',error);
       patrolVisible=false;
+      patrolLayer=null;
+      if(window.__schedulePatrolRecover)window.__schedulePatrolRecover();
     }
-    if(!patrolVisible)patrolLayer=null;
-    patrolCanvas.hidden=!patrolVisible;
+    if(!patrolVisible){
+      patrolCanvas.hidden=true;
+      if(window.__schedulePatrolRecover)window.__schedulePatrolRecover();
+    } else {
+      patrolCanvas.hidden=false;
+    }
+  } else {
+    patrolVisible=false;
+    patrolCanvas.hidden=true;
   }
   clearPatrolWeather(!clean && patrolVisible ? patrolLayer.weatherSubjects() : []);
   if (!stage.hasAttribute('data-closeup')) {
@@ -29067,8 +29077,41 @@ async function start() {
     const comboArt=preloadIllustratedCombo();
     const soundReady=Promise.race([activity.prepareEffects(),new Promise(resolve=>setTimeout(resolve,2200))]);
     const sceneReady=loadScene();
+    let patrolRecoverTimer=0, patrolRecoverBusy=false, patrolRecoverTries=0;
+    const recoverPatrol=()=>{
+      if(patrolRecoverBusy || patrolRecoverTries>=3)return;
+      patrolRecoverBusy=true;
+      patrolRecoverTries++;
+      makeSpringPatrol(patrolCanvas,Promise.resolve()).then(next=>{
+        patrolRecoverBusy=false;
+        if(next){
+          patrolLayer=next;
+          patrolVisible=true;
+          patrolCanvas.hidden=false;
+          patrolRecoverTries=0;
+        } else {
+          window.__schedulePatrolRecover?.();
+        }
+      }).catch(()=>{
+        patrolRecoverBusy=false;
+        window.__schedulePatrolRecover?.();
+      });
+    };
+    window.__schedulePatrolRecover=()=>{
+      if(patrolRecoverTimer || patrolRecoverBusy || patrolRecoverTries>=3)return;
+      patrolRecoverTimer=setTimeout(()=>{ patrolRecoverTimer=0; recoverPatrol(); }, 1200);
+    };
+    patrolCanvas.addEventListener('webglcontextlost', event=>{
+      event.preventDefault();
+      patrolVisible=false;
+      patrolCanvas.hidden=true;
+    }, false);
+    patrolCanvas.addEventListener('webglcontextrestored', ()=>{
+      patrolRecoverTries=0;
+      recoverPatrol();
+    }, false);
     const overlay = makeSpringPatrol(patrolCanvas,sceneReady).catch(error=>{
-      console.warn('巡游图层未载入，使用原场景',error);
+      console.warn('巡游图层首次载入失败，已隐藏旧版人物并准备重试',error);
       return null;
     });
     const riverReady=river.warm().catch(error=>console.warn('河面折射暂不可用',error));
@@ -29076,7 +29119,12 @@ async function start() {
     gardenBoot.progress(.94);
     void warmFortuneFold();
     const [approvedPatrol]=await Promise.all([overlay,riverReady,soundReady,comboArt]);
-    if(nativePatrol.every(Boolean))patrolLayer=approvedPatrol;
+    if(approvedPatrol && nativePatrol.every(Boolean)){
+      patrolLayer=approvedPatrol;
+      patrolVisible=true;
+    } else if(!approvedPatrol) {
+      window.__schedulePatrolRecover();
+    }
     let last=performance.now();
     paint(clock,last);
     $('loadStatus').textContent='';
